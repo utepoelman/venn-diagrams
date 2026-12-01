@@ -1,0 +1,2254 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Progressive Venn Diagram Quiz — Set Relationships</title>
+  <style>
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --border-light: #e2e8f0;
+      --border-mid: #cbd5e1;
+
+      /* Okabe-Ito inspired colour-blind safe palette for the 4 sets */
+      --set-0: #0072B2; /* Set 1: Deep Blue */
+      --set-0-bg: rgba(0, 114, 178, 0.08);
+      --set-1: #009E73; /* Set 2: Emerald / Bluish Green */
+      --set-1-bg: rgba(0, 158, 115, 0.08);
+      --set-2: #D55E00; /* Set 3: Vermilion / Burnt Orange */
+      --set-2-bg: rgba(213, 94, 0, 0.08);
+      --set-3: #CC79A7; /* Set 4: Reddish Purple / Magenta */
+      --set-3-bg: rgba(204, 121, 167, 0.08);
+
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --success-border: #86efac;
+
+      --error: #b91c1c;
+      --error-bg: #fef2f2;
+      --error-border: #fca5a5;
+
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .app-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 20px 44px;
+    }
+
+    /* Top Navigation & Header */
+    header {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 16px 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    select.topic-select {
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-main);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-mid);
+      border-radius: 8px;
+      cursor: pointer;
+      max-width: 310px;
+    }
+
+    select.topic-select:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border-mid);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .score-pill {
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* Main Split Layout: Left Set Descriptions, Right 2x2 Venn Grid */
+    .quiz-workspace {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .quiz-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .topic-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .topic-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .topic-badge.practice {
+      color: #047857;
+      background: #ecfdf5;
+    }
+
+    .step-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .step-pill {
+      width: 26px;
+      height: 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      transition: background 0.25s ease;
+    }
+
+    .step-pill.active {
+      background: var(--primary);
+    }
+
+    .step-pill.done {
+      background: #16a34a;
+    }
+
+    .topic-title {
+      margin: 4px 0 6px;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .step-instruction {
+      margin: 0 0 18px;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+
+    /* Colour-coded Set Cards on the Left */
+    .sets-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .set-card {
+      border-radius: 10px;
+      padding: 12px 14px;
+      border: 2px solid transparent;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .set-card.newly-added {
+      animation: pulseIn 0.45s ease;
+    }
+
+    @keyframes pulseIn {
+      0% { transform: translateY(6px); opacity: 0.2; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    .set-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 2px;
+      border: 3px solid currentColor;
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    .set-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .set-label-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .set-name {
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .new-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: #fff;
+    }
+
+    .set-hint {
+      font-size: 0.83rem;
+      color: #334155;
+    }
+
+    .set-locked {
+      border: 1.5px dashed var(--border-mid);
+      background: var(--bg-subtle);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: #64748b;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .locked-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px dashed #94a3b8;
+      flex-shrink: 0;
+    }
+
+    /* Set colour classes */
+    .set-theme-0 {
+      background: var(--set-0-bg);
+      border-color: rgba(0, 114, 178, 0.35);
+      color: var(--set-0);
+    }
+    .set-theme-0 .new-tag { background: var(--set-0); }
+
+    .set-theme-1 {
+      background: var(--set-1-bg);
+      border-color: rgba(0, 158, 115, 0.35);
+      color: var(--set-1);
+    }
+    .set-theme-1 .new-tag { background: var(--set-1); }
+
+    .set-theme-2 {
+      background: var(--set-2-bg);
+      border-color: rgba(213, 94, 0, 0.35);
+      color: var(--set-2);
+    }
+    .set-theme-2 .new-tag { background: var(--set-2); }
+
+    .set-theme-3 {
+      background: var(--set-3-bg);
+      border-color: rgba(204, 121, 167, 0.4);
+      color: var(--set-3);
+    }
+    .set-theme-3 .new-tag { background: var(--set-3); }
+
+    .legend-note {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Right Panel: 2x2 Grid of Venn Diagrams */
+    .grid-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .grid-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .grid-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .venn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .venn-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-card {
+      position: relative;
+      background: #ffffff;
+      border: 2px solid var(--border-light);
+      border-radius: 12px;
+      padding: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .option-card:hover:not(.disabled) {
+      border-color: #60a5fa;
+      background: #f8fafc;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    .option-card:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .option-letter {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: #f1f5f9;
+      border: 1px solid var(--border-mid);
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .option-status-icon {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .option-card.wrong {
+      border-color: var(--error-border);
+      background: var(--error-bg);
+      opacity: 0.78;
+    }
+
+    .option-card.wrong .option-letter {
+      background: #fee2e2;
+      border-color: #f87171;
+      color: #991b1b;
+    }
+
+    .option-card.wrong .option-status-icon {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .option-card.correct {
+      border-color: #22c55e;
+      background: var(--success-bg);
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25);
+    }
+
+    .option-card.correct .option-letter {
+      background: #dcfce7;
+      border-color: #4ade80;
+      color: #166534;
+    }
+
+    .option-card.correct .option-status-icon {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .option-card.disabled {
+      cursor: default;
+    }
+
+    .venn-svg {
+      width: 100%;
+      max-width: 260px;
+      height: auto;
+      display: block;
+    }
+
+    /* Feedback & Progression Bar */
+    .feedback-box {
+      margin-top: 18px;
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .feedback-box.visible {
+      display: flex;
+    }
+
+    .feedback-box.success {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: #14532d;
+    }
+
+    .feedback-box.error {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: #7f1d1d;
+    }
+
+    .feedback-text {
+      flex: 1;
+      min-width: 240px;
+      font-size: 0.93rem;
+    }
+
+    .feedback-text strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 0.98rem;
+    }
+
+    .feedback-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      align-self: center;
+    }
+
+    /* Topic Overview Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 14px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 20px 35px rgba(15, 23, 42, 0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .topic-overview-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .overview-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      cursor: pointer;
+      gap: 12px;
+    }
+
+    .overview-row:hover {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .overview-row.practice-row {
+      border-left: 4px solid #10b981;
+    }
+
+    .overview-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: #0f172a;
+    }
+
+    .overview-sets {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .status-chip {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-chip.done {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-chip.progress {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .status-chip.todo {
+      background: #e2e8f0;
+      color: #475569;
+    }
+    /* ===== Class projector mode ===== */
+    body.projector .app-container { max-width: none; padding: 12px 18px 24px; }
+    body.projector header { padding: 8px 16px; margin-bottom: 12px; }
+    body.projector .brand p, body.projector .score-pill, body.projector #resetTopicBtn,
+    body.projector .legend-note, body.projector .grid-sub { display: none; }
+    body.projector .brand h1 { font-size: 1.15rem; }
+    body.projector .quiz-workspace { grid-template-columns: minmax(340px, 31%) 1fr; }
+    body.projector .topic-title { font-size: 1.7rem; }
+    body.projector .step-instruction { font-size: 1.1rem; }
+    body.projector .set-name { font-size: 1.35rem; }
+    body.projector .set-hint { font-size: 1.05rem; }
+    body.projector .venn-svg { max-width: none; }
+    body.projector .grid-header h2 { font-size: 1.3rem; }
+    body.projector .feedback-text { font-size: 1.1rem; }
+    body.projector .btn { font-size: 1.05rem; padding: 10px 18px; }
+    @media (max-width: 920px) { body.projector .quiz-workspace { grid-template-columns: 1fr; } }
+    .explore-tip { display: block; margin-top: 6px; font-weight: 600; }
+    .option-card.explorable { cursor: pointer; padding-bottom: 34px; }
+    .option-card.explorable:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(22, 163, 74, 0.25); }
+    .option-card.explorable::after { content: "Click to explore ▸"; position: absolute; bottom: 8px; right: 14px; font-size: 0.85rem; font-weight: 700; color: #166534; }
+
+    /* Projector layout: everything fits the screen, so the next-step button is always visible */
+    @media (min-width: 921px) {
+      body.projector { height: 100vh; overflow: hidden; }
+      body.projector .app-container { height: 100vh; display: flex; flex-direction: column; padding: 10px 16px 12px; }
+      body.projector header { flex: none; margin-bottom: 10px; }
+      body.projector .quiz-workspace { flex: 1; min-height: 0; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+      body.projector .quiz-workspace > .panel { min-height: 0; padding: 16px; }
+      body.projector .quiz-workspace > .panel:first-child { overflow-y: auto; }
+      body.projector .quiz-workspace > .panel:last-child { display: flex; flex-direction: column; }
+      body.projector .grid-header { flex: none; margin-bottom: 8px; }
+      body.projector .venn-grid { flex: 1; min-height: 0; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      body.projector .option-card { min-height: 0; min-width: 0; }
+      body.projector .venn-svg { width: 100%; height: 100%; flex: 1 1 0; min-height: 0; }
+      /* The feedback bar always reserves its space, so the diagrams never change size */
+      body.projector .feedback-box { display: flex; visibility: hidden; flex: none; height: clamp(110px, 17vh, 170px); overflow-y: auto; margin-top: 10px; padding: 10px 14px; }
+      body.projector .feedback-box.visible { visibility: visible; }
+      body.projector .topic-title { font-size: clamp(1.2rem, 3vh, 1.7rem); }
+      body.projector .step-instruction { font-size: clamp(0.9rem, 2vh, 1.1rem); margin-bottom: 12px; }
+      body.projector .set-name { font-size: clamp(1rem, 2.4vh, 1.35rem); }
+      body.projector .set-hint { font-size: clamp(0.85rem, 1.9vh, 1.05rem); }
+    }
+
+    /* Enlarged diagram + sorting panel */
+    .explore { position: fixed; inset: 0; z-index: 60; background: var(--bg-page); display: none; grid-template-columns: 1fr 400px; gap: 16px; padding: 16px; }
+    .explore.open { display: grid; }
+    .explore-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+    .explore-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .explore-head h2 { margin: 0; font-size: 1.35rem; }
+    .explore-head p { margin: 2px 0 0; color: var(--text-muted); }
+    .explore-btns { display: flex; gap: 8px; }
+    .explore-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .legend-chip { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--border-mid); border-radius: 999px; padding: 5px 12px; font-weight: 600; font-size: 0.95rem; }
+    .legend-dot { width: 14px; height: 14px; border-radius: 50%; border: 3px solid; }
+    .explore-diagram { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: #fff; border: 1px solid var(--border-light); border-radius: 14px; padding: 10px; }
+    .explore-svg { width: min(100%, calc((100vh - 230px) * 1.4118)); height: auto; cursor: crosshair; }
+    .explore-side { background: #fff; border: 1px solid var(--border-light); border-radius: 14px; padding: 16px; overflow-y: auto; }
+    .explore-side h3 { margin: 0 0 12px; font-size: 1.1rem; }
+    .item-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .item-chip { font: inherit; font-size: 1.05rem; font-weight: 600; padding: 8px 14px; border-radius: 999px; border: 2px solid var(--border-mid); background: #f8fafc; color: var(--text-main); cursor: pointer; }
+    .item-chip:hover { border-color: #60a5fa; }
+    .item-chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .popup { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px); max-width: min(640px, 92vw); background: var(--error-bg); border: 2px solid var(--error-border); color: #7f1d1d; border-radius: 12px; padding: 14px 20px; font-size: 1.08rem; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25); opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 70; cursor: pointer; }
+    .popup.show { opacity: 1; pointer-events: auto; transform: translateX(-50%); }
+    @media (max-width: 900px) { .explore { grid-template-columns: 1fr; overflow-y: auto; } .explore-svg { width: 100%; } }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="brand">
+        <h1>Progressive Venn Diagram Quiz</h1>
+        <p>Build each four-set Venn diagram step by step using colour-matched sets.</p>
+      </div>
+      <div class="header-controls">
+        <span class="score-pill" id="scoreBadge" title="First-try accuracy on the mathematical topics">Maths Score: 0 / 45</span>
+        <select class="topic-select" id="topicSelect" aria-label="Choose a topic"></select>
+        <button class="btn" id="projectorBtn" type="button" title="Full-screen view for the whole class">Class Projector Mode</button>
+        <button class="btn" id="overviewBtn" type="button">All Topics</button>
+        <button class="btn" id="resetTopicBtn" type="button">Restart Topic</button>
+      </div>
+    </header>
+
+    <main class="quiz-workspace">
+      <!-- Left Side: Colour-Coded Set Descriptions -->
+      <section class="panel" aria-labelledby="topicTitle">
+        <div class="topic-meta">
+          <span class="topic-badge" id="topicCounter">Practice Round</span>
+          <div class="step-pills" aria-label="Step progress">
+            <span class="step-pill" id="pill-0"></span>
+            <span class="step-pill" id="pill-1"></span>
+            <span class="step-pill" id="pill-2"></span>
+          </div>
+        </div>
+        <h2 class="topic-title" id="topicTitle">Living Things (Practice)</h2>
+        <p class="step-instruction" id="stepInstruction">
+          Step 1 of 3: Select the Venn diagram that shows the relationship between these first two sets.
+        </p>
+
+        <div class="sets-list" id="setsList"></div>
+
+        <div class="legend-note">
+          <strong>How to read the diagrams:</strong><br />
+          Each set on the left matches the circle of the same colour on the right. Every region inside a circle represents members of that set.
+        </div>
+      </section>
+
+      <!-- Right Side: 2x2 Grid of Candidate Venn Diagrams -->
+      <section class="panel">
+        <div class="grid-header">
+          <h2 id="gridHeading">Choose the matching diagram</h2>
+          <span class="grid-sub" id="gridSub">Click a box below (or press A, B, C, or D)</span>
+        </div>
+
+        <div class="venn-grid" id="vennGrid"></div>
+
+        <div class="feedback-box" id="feedbackBox" role="status" aria-live="polite">
+          <div class="feedback-text" id="feedbackText"></div>
+          <div class="feedback-actions" id="feedbackActions"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Enlarged diagram + sorting panel (class projector mode) -->
+  <div class="explore" id="exploreOverlay" role="dialog" aria-modal="true" aria-labelledby="exploreTitle">
+    <div class="explore-main">
+      <div class="explore-head">
+        <div>
+          <h2 id="exploreTitle"></h2>
+          <p>Click an item on the right, then click the region of the diagram where it belongs.</p>
+        </div>
+        <div class="explore-btns">
+          <button class="btn" id="exploreReset" type="button">Reset</button>
+          <button class="btn btn-primary" id="exploreClose" type="button">Back to quiz</button>
+        </div>
+      </div>
+      <div class="explore-legend" id="exploreLegend"></div>
+      <div class="explore-diagram" id="exploreDiagram"></div>
+    </div>
+    <aside class="explore-side" aria-label="Items to sort">
+      <h3 id="exploreCount"></h3>
+      <div class="item-list" id="itemList"></div>
+    </aside>
+    <div class="popup" id="explorePopup" role="alert"></div>
+  </div>
+
+  <!-- All Topics Overview Modal -->
+  <div class="modal-backdrop" id="overviewModal" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalHeading">All Topics &amp; Progress</h3>
+        <button class="btn" id="closeModalBtn" type="button">Close</button>
+      </div>
+      <div class="topic-overview-grid" id="overviewList"></div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Colour-blind safe set palette matching CSS custom properties.
+     * Index 0 = Set 1 (Deep Blue)
+     * Index 1 = Set 2 (Emerald Green)
+     * Index 2 = Set 3 (Burnt Orange)
+     * Index 3 = Set 4 (Magenta)
+     */
+    const SET_STYLES = [
+      { stroke: "#0072B2", fill: "rgba(0, 114, 178, 0.11)" },
+      { stroke: "#009E73", fill: "rgba(0, 158, 115, 0.11)" },
+      { stroke: "#D55E00", fill: "rgba(213, 94, 0, 0.11)" },
+      { stroke: "#CC79A7", fill: "rgba(204, 121, 167, 0.12)" }
+    ];
+
+    /**
+     * SVG Circle Library (ViewBox: 0 0 240 170)
+     *
+     * Design Rules Enforced Across Every Single Step & Option:
+     * 1. Pure circles only (<circle cx cy r>) — never ellipses or rectangles.
+     * 2. Geometric symmetry ignoring colour: circles at the same hierarchical level
+     *    always share the exact same radius (r).
+     * 3. Whenever one disjoint subset and two overlapping subsets sit inside an outer
+     *    superset (or at the top level), all three have identical radii and their centres
+     *    form an exact horizontal isosceles triangle (the overlapping pair stacked vertically
+     *    with a clean overlap, and the disjoint circle centred vertically opposite them).
+     * 4. Every circle pair either clearly overlaps (chord depth >= 14px) or has a clear
+     *    separation gap (>= 10px).
+     */
+
+    // =========================================================================
+    // 2-SET GEOMETRIES (Step 1)
+    // =========================================================================
+
+    // B is a strict subset of A (Concentric circles)
+    const D2_B_IN_A = [
+      { set: 0, cx: 120, cy: 85, r: 66 },
+      { set: 1, cx: 120, cy: 85, r: 36 }
+    ];
+
+    // A is a strict subset of B (Reversed concentric circles)
+    const D2_A_IN_B = [
+      { set: 1, cx: 120, cy: 85, r: 66 },
+      { set: 0, cx: 120, cy: 85, r: 36 }
+    ];
+
+    // A and B overlap partially (Equal circles, symmetric bilateral overlap: 30px overlap)
+    const D2_OVERLAP = [
+      { set: 0, cx: 92,  cy: 85, r: 43 },
+      { set: 1, cx: 148, cy: 85, r: 43 }
+    ];
+
+    // A and B are completely disjoint (Equal circles, symmetric horizontal gap: 16px gap)
+    const D2_DISJOINT = [
+      { set: 0, cx: 71,  cy: 85, r: 41 },
+      { set: 1, cx: 169, cy: 85, r: 41 }
+    ];
+
+    // =========================================================================
+    // 3-SET GEOMETRIES (Step 2)
+    // =========================================================================
+
+    // 3 concentric circles: C ⊂ B ⊂ A
+    const D3_CONCENTRIC_C_IN_B_IN_A = [
+      { set: 0, cx: 120, cy: 85, r: 72 },
+      { set: 1, cx: 120, cy: 85, r: 48 },
+      { set: 2, cx: 120, cy: 85, r: 24 }
+    ];
+
+    // B and C are disjoint equal circles inside A (Symmetric horizontal)
+    const D3_B_C_DISJOINT_IN_A = [
+      { set: 0, cx: 120, cy: 85, r: 72 },
+      { set: 1, cx: 86,  cy: 85, r: 27 },
+      { set: 2, cx: 154, cy: 85, r: 27 }
+    ];
+
+    // B and C are equal overlapping circles inside A (Symmetric horizontal, 18px overlap)
+    const D3_B_C_OVERLAP_IN_A = [
+      { set: 0, cx: 120, cy: 85, r: 72 },
+      { set: 1, cx: 99,  cy: 85, r: 30 },
+      { set: 2, cx: 141, cy: 85, r: 30 }
+    ];
+
+    // Three mutually overlapping equal circles (Equilateral triangle arrangement)
+    const D3_THREE_WAY_OVERLAP = [
+      { set: 0, cx: 120, cy: 64,  r: 36 },
+      { set: 1, cx: 98,  cy: 102, r: 36 },
+      { set: 2, cx: 142, cy: 102, r: 36 }
+    ];
+
+    // Three disjoint equal circles (Equilateral triangle arrangement)
+    const D3_THREE_DISJOINT = [
+      { set: 0, cx: 120, cy: 48,  r: 28 },
+      { set: 1, cx: 82,  cy: 112, r: 28 },
+      { set: 2, cx: 158, cy: 112, r: 28 }
+    ];
+
+    // One disjoint circle on left + two overlapping circles stacked vertically on right (all 3 equal r=27, isosceles triangle)
+    const D3_ISOSCELES_A_DISJOINT_BC_OVERLAP = [
+      { set: 0, cx: 74,  cy: 85,  r: 27 },
+      { set: 1, cx: 154, cy: 65,  r: 27 },
+      { set: 2, cx: 154, cy: 105, r: 27 }
+    ];
+
+    // =========================================================================
+    // 4-SET GEOMETRIES (Step 3)
+    // =========================================================================
+
+    // 4 concentric circles: D ⊂ C ⊂ B ⊂ A
+    const D4_CONCENTRIC_4 = [
+      { set: 0, cx: 120, cy: 85, r: 74 },
+      { set: 1, cx: 120, cy: 85, r: 56 },
+      { set: 2, cx: 120, cy: 85, r: 38 },
+      { set: 3, cx: 120, cy: 85, r: 20 }
+    ];
+
+    // Inside A: B is concentric (r=56); inside B, C and D are equal overlapping circles (r=25)
+    const D4_IN_A_B_CONTAINS_CD_OVERLAP = [
+      { set: 0, cx: 120, cy: 85, r: 74 },
+      { set: 1, cx: 120, cy: 85, r: 56 },
+      { set: 2, cx: 102, cy: 85, r: 25 },
+      { set: 3, cx: 138, cy: 85, r: 25 }
+    ];
+
+    // Inside A: B is concentric (r=56); inside B, C and D are equal disjoint circles (r=22)
+    const D4_IN_A_B_CONTAINS_CD_DISJOINT = [
+      { set: 0, cx: 120, cy: 85, r: 74 },
+      { set: 1, cx: 120, cy: 85, r: 56 },
+      { set: 2, cx: 92,  cy: 85, r: 22 },
+      { set: 3, cx: 148, cy: 85, r: 22 }
+    ];
+
+    // Inside A: B and C are equal overlapping circles; D is concentric inside C (disjoint from B)
+    const D4_IN_A_BC_OVERLAP_D_IN_C = [
+      { set: 0, cx: 120, cy: 85, r: 74 },
+      { set: 1, cx: 95,  cy: 85, r: 34 },
+      { set: 2, cx: 145, cy: 85, r: 34 },
+      { set: 3, cx: 158, cy: 85, r: 14 }
+    ];
+
+    // Inside A: B and C are equal overlapping circles; D is concentric inside B (disjoint from C)
+    const D4_IN_A_BC_OVERLAP_D_IN_B = [
+      { set: 0, cx: 120, cy: 85, r: 74 },
+      { set: 1, cx: 95,  cy: 85, r: 34 },
+      { set: 2, cx: 145, cy: 85, r: 34 },
+      { set: 3, cx: 82,  cy: 85, r: 14 }
+    ];
+
+    // Inside A: B and C are equal overlapping circles; D sits strictly inside B ∩ C
+    const D4_IN_A_BC_OVERLAP_D_IN_BOTH = [
+      { set: 0, cx: 120, cy: 85, r: 74 },
+      { set: 1, cx: 101, cy: 85, r: 36 },
+      { set: 2, cx: 139, cy: 85, r: 36 },
+      { set: 3, cx: 120, cy: 85, r: 12 }
+    ];
+
+    // Inside A: B and C are equal disjoint circles; D is concentric inside C
+    const D4_IN_A_BC_DISJOINT_D_IN_C = [
+      { set: 0, cx: 120, cy: 85, r: 74 },
+      { set: 1, cx: 83,  cy: 85, r: 29 },
+      { set: 2, cx: 157, cy: 85, r: 29 },
+      { set: 3, cx: 157, cy: 85, r: 14 }
+    ];
+
+    // Inside A: B and C are equal disjoint circles; D is concentric inside B
+    const D4_IN_A_BC_DISJOINT_D_IN_B = [
+      { set: 0, cx: 120, cy: 85, r: 74 },
+      { set: 1, cx: 83,  cy: 85, r: 29 },
+      { set: 2, cx: 157, cy: 85, r: 29 },
+      { set: 3, cx: 83,  cy: 85, r: 14 }
+    ];
+
+    // Inside A: B and D are equal disjoint circles; C is concentric inside B (so C ⊂ B, D disjoint from B)
+    const D4_IN_A_BD_DISJOINT_C_IN_B = [
+      { set: 0, cx: 120, cy: 85, r: 74 },
+      { set: 1, cx: 83,  cy: 85, r: 29 },
+      { set: 2, cx: 83,  cy: 85, r: 14 },
+      { set: 3, cx: 157, cy: 85, r: 29 }
+    ];
+
+    // Inside A: B and C are equal disjoint circles; D bridges B and C equally
+    const D4_IN_A_BC_DISJOINT_D_BRIDGES_BC = [
+      { set: 0, cx: 120, cy: 85, r: 74 },
+      { set: 1, cx: 82,  cy: 85, r: 27 },
+      { set: 2, cx: 158, cy: 85, r: 27 },
+      { set: 3, cx: 120, cy: 85, r: 22 }
+    ];
+
+    // Inside A: Three equal circles (B, C, D) in an equilateral triangle, all mutually overlapping
+    const D4_IN_A_BCD_EQUILATERAL_OVERLAP = [
+      { set: 0, cx: 120, cy: 85,  r: 74 },
+      { set: 1, cx: 120, cy: 66,  r: 28 },
+      { set: 2, cx: 103, cy: 96,  r: 28 },
+      { set: 3, cx: 137, cy: 96,  r: 28 }
+    ];
+
+    // Inside A: Three equal disjoint circles (B, C, D) in an equilateral triangle
+    const D4_IN_A_BCD_EQUILATERAL_DISJOINT = [
+      { set: 0, cx: 120, cy: 85,  r: 74 },
+      { set: 1, cx: 120, cy: 55,  r: 22 },
+      { set: 2, cx: 92,  cy: 103, r: 22 },
+      { set: 3, cx: 148, cy: 103, r: 22 }
+    ];
+
+    // Inside A: B is disjoint on the left; C and D overlap vertically on the right.
+    // B, C, D all have identical radius (r=25) and their centres form an exact isosceles triangle!
+    const D4_IN_A_B_DISJOINT_CD_OVERLAP_ISOSCELES = [
+      { set: 0, cx: 120, cy: 85,  r: 74 },
+      { set: 1, cx: 82,  cy: 85,  r: 25 },
+      { set: 2, cx: 150, cy: 67,  r: 25 },
+      { set: 3, cx: 150, cy: 103, r: 25 }
+    ];
+
+    // Inside A: D is disjoint on the right; B and C overlap vertically on the left.
+    // B, C, D all have identical radius (r=25) and their centres form an exact isosceles triangle!
+    const D4_IN_A_D_DISJOINT_BC_OVERLAP_ISOSCELES = [
+      { set: 0, cx: 120, cy: 85,  r: 74 },
+      { set: 1, cx: 90,  cy: 67,  r: 25 },
+      { set: 2, cx: 90,  cy: 103, r: 25 },
+      { set: 3, cx: 158, cy: 85,  r: 25 }
+    ];
+
+    // Inside A: Linear chain of three equal circles (B left, C middle overlapping B & D, D right)
+    const D4_IN_A_BCD_LINEAR_CHAIN = [
+      { set: 0, cx: 120, cy: 85, r: 74 },
+      { set: 1, cx: 82,  cy: 85, r: 23 },
+      { set: 2, cx: 120, cy: 85, r: 23 },
+      { set: 3, cx: 158, cy: 85, r: 23 }
+    ];
+
+    // Inside A: Linear chain where B is in the middle overlapping D (left) and C (right)
+    const D4_IN_A_DBC_LINEAR_CHAIN = [
+      { set: 0, cx: 120, cy: 85, r: 74 },
+      { set: 3, cx: 82,  cy: 85, r: 23 },
+      { set: 1, cx: 120, cy: 85, r: 23 },
+      { set: 2, cx: 158, cy: 85, r: 23 }
+    ];
+
+    // Inside A: C is inside B (concentric), and D overlaps both B and C while extending outside B
+    const D4_IN_A_C_IN_B_D_OVERLAPS_BOTH = [
+      { set: 0, cx: 120, cy: 85, r: 74 },
+      { set: 1, cx: 102, cy: 85, r: 44 },
+      { set: 2, cx: 92,  cy: 85, r: 24 },
+      { set: 3, cx: 138, cy: 85, r: 30 }
+    ];
+
+    // =========================================================================
+    // ADDITIONAL 4-SET GEOMETRIES
+    // =========================================================================
+
+    // Inside A: C is the larger middle circle; B and D are equal circles that overlap each other
+    // only inside C, while each pokes out of C on opposite sides
+    const D4_IN_A_C_MIDDLE_BD_OVERLAP_INSIDE = [
+      { set: 0, cx: 120, cy: 85, r: 74 },
+      { set: 2, cx: 120, cy: 85, r: 40 },
+      { set: 1, cx: 97,  cy: 85, r: 30 },
+      { set: 3, cx: 143, cy: 85, r: 30 }
+    ];
+
+    // Concentric: A ⊃ D ⊃ B ⊃ C
+    const D4_CONCENTRIC_A_D_B_C = [
+      { set: 0, cx: 120, cy: 85, r: 74 },
+      { set: 3, cx: 120, cy: 85, r: 56 },
+      { set: 1, cx: 120, cy: 85, r: 38 },
+      { set: 2, cx: 120, cy: 85, r: 20 }
+    ];
+
+    // Concentric: A ⊃ B ⊃ D ⊃ C
+    const D4_CONCENTRIC_A_B_D_C = [
+      { set: 0, cx: 120, cy: 85, r: 74 },
+      { set: 1, cx: 120, cy: 85, r: 56 },
+      { set: 3, cx: 120, cy: 85, r: 38 },
+      { set: 2, cx: 120, cy: 85, r: 20 }
+    ];
+
+    // Inside A: B is disjoint on the left; C sits inside D on the right
+    const D4_IN_A_B_DISJOINT_C_IN_D = [
+      { set: 0, cx: 120, cy: 85, r: 74 },
+      { set: 1, cx: 82,  cy: 85, r: 29 },
+      { set: 3, cx: 157, cy: 85, r: 29 },
+      { set: 2, cx: 157, cy: 85, r: 14 }
+    ];
+
+    // Inside A: C is inside B; D overlaps B but is completely separate from C
+    const D4_IN_A_C_IN_B_D_OVERLAPS_B_ONLY = [
+      { set: 0, cx: 120, cy: 85, r: 74 },
+      { set: 1, cx: 96,  cy: 85, r: 44 },
+      { set: 2, cx: 80,  cy: 85, r: 20 },
+      { set: 3, cx: 150, cy: 85, r: 30 }
+    ];
+
+    // =========================================================================
+    // QUIZ TOPICS (Practice Round + 17 Mathematical Topics)
+    // =========================================================================
+    // Compact helper: the first diagram is correct, the rest are distractors
+    const stepOf = (right, wrong, explanation) => ({
+      options: [{ shapes: right, correct: true }, ...wrong.map(shapes => ({ shapes, correct: false }))],
+      explanation
+    });
+
+    const TOPICS = [
+      {
+        id: "living-things-practice",
+        isPractice: true,
+        title: "Living Things (Practice Round)",
+        sets: [
+          { name: "Living things", hint: "All organisms that grow, reproduce, and need energy" },
+          { name: "Plants", hint: "Trees, ferns, grasses, mosses, and flowering plants" },
+          { name: "Animals", hint: "Birds, mammals, fish, insects, and reptiles" },
+          { name: "Dogs", hint: "Canines such as border collies, labradors, and pugs" }
+        ],
+        steps: [
+          {
+            options: [
+              { shapes: D2_B_IN_A, correct: true },
+              { shapes: D2_A_IN_B, correct: false },
+              { shapes: D2_OVERLAP, correct: false },
+              { shapes: D2_DISJOINT, correct: false }
+            ],
+            explanation: "Every plant is a living thing, while other living things (such as animals and fungi) are not plants. So Plants sits inside Living things."
+          },
+          {
+            options: [
+              { shapes: D3_B_C_DISJOINT_IN_A, correct: true },
+              { shapes: D3_B_C_OVERLAP_IN_A, correct: false },
+              { shapes: D3_CONCENTRIC_C_IN_B_IN_A, correct: false },
+              { shapes: D3_ISOSCELES_A_DISJOINT_BC_OVERLAP, correct: false }
+            ],
+            explanation: "Animals are also living things, and no organism is both a plant and an animal. Both circles sit separately inside Living things."
+          },
+          {
+            options: [
+              { shapes: D4_IN_A_BC_DISJOINT_D_IN_C, correct: true },
+              { shapes: D4_IN_A_BC_DISJOINT_D_IN_B, correct: false },
+              { shapes: D4_IN_A_BCD_EQUILATERAL_DISJOINT, correct: false },
+              { shapes: D4_IN_A_BC_DISJOINT_D_BRIDGES_BC, correct: false }
+            ],
+            explanation: "All dogs are animals (and therefore living things), so Dogs sits completely inside Animals."
+          }
+        ]
+      },
+      {
+        id: "number-sets-multiples",
+        isPractice: false,
+        title: "Number Sets & Multiples",
+        sets: [
+          { name: "Whole numbers", hint: "0, 1, 2, 3, 4, 5, …" },
+          { name: "Even numbers", hint: "Whole numbers divisible by 2 (0, 2, 4, 6, …)" },
+          { name: "Multiples of 3", hint: "0, 3, 6, 9, 12, 15, …" },
+          { name: "Multiples of 12", hint: "0, 12, 24, 36, 48, …" }
+        ],
+        steps: [
+          {
+            options: [
+              { shapes: D2_B_IN_A, correct: true },
+              { shapes: D2_OVERLAP, correct: false },
+              { shapes: D2_DISJOINT, correct: false },
+              { shapes: D2_A_IN_B, correct: false }
+            ],
+            explanation: "Every even number is a whole number, while odd numbers (such as 1, 3, 5) are whole numbers that are not even."
+          },
+          {
+            options: [
+              { shapes: D3_B_C_OVERLAP_IN_A, correct: true },
+              { shapes: D3_B_C_DISJOINT_IN_A, correct: false },
+              { shapes: D3_CONCENTRIC_C_IN_B_IN_A, correct: false },
+              { shapes: D3_THREE_WAY_OVERLAP, correct: false }
+            ],
+            explanation: "All multiples of 3 are whole numbers. Some multiples of 3 are even (such as 0, 6, 12) and some are odd (such as 3, 9, 15)."
+          },
+          {
+            options: [
+              { shapes: D4_IN_A_BC_OVERLAP_D_IN_BOTH, correct: true },
+              { shapes: D4_IN_A_BC_OVERLAP_D_IN_C, correct: false },
+              { shapes: D4_IN_A_BCD_EQUILATERAL_OVERLAP, correct: false },
+              { shapes: D4_CONCENTRIC_4, correct: false }
+            ],
+            explanation: "Because 12 = 2 × 2 × 3, every multiple of 12 is both an even number and a multiple of 3. Thus Multiples of 12 lies entirely inside their overlap."
+          }
+        ]
+      },
+      {
+        id: "whole-numbers-factors",
+        isPractice: false,
+        title: "Whole Numbers & Factors",
+        sets: [
+          { name: "Whole numbers", hint: "0, 1, 2, 3, 4, 5, …" },
+          { name: "Factors of 36", hint: "1, 2, 3, 4, 6, 9, 12, 18, 36" },
+          { name: "Factors of 9", hint: "1, 3, 9" },
+          { name: "Factors of 16", hint: "1, 2, 4, 8, 16" }
+        ],
+        steps: [
+          {
+            options: [
+              { shapes: D2_B_IN_A, correct: true },
+              { shapes: D2_A_IN_B, correct: false },
+              { shapes: D2_OVERLAP, correct: false },
+              { shapes: D2_DISJOINT, correct: false }
+            ],
+            explanation: "All factors of 36 are whole numbers, and there are infinitely many whole numbers that do not divide 36."
+          },
+          {
+            options: [
+              { shapes: D3_CONCENTRIC_C_IN_B_IN_A, correct: true },
+              { shapes: D3_B_C_OVERLAP_IN_A, correct: false },
+              { shapes: D3_B_C_DISJOINT_IN_A, correct: false },
+              { shapes: D3_THREE_WAY_OVERLAP, correct: false }
+            ],
+            explanation: "Since 9 is a factor of 36 (36 = 9 × 4), every factor of 9 (1, 3, 9) is also a factor of 36."
+          },
+          {
+            options: [
+              { shapes: D4_IN_A_C_IN_B_D_OVERLAPS_BOTH, correct: true },
+              { shapes: D4_IN_A_BC_OVERLAP_D_IN_C, correct: false },
+              { shapes: D4_IN_A_BC_OVERLAP_D_IN_B, correct: false },
+              { shapes: D4_CONCENTRIC_4, correct: false }
+            ],
+            explanation: "The factors of 16 are 1, 2, 4, 8, and 16. Since 1, 2, and 4 are also factors of 36 (and 1 is a factor of 9), Factors of 16 overlaps both Factors of 36 and Factors of 9, while 8 and 16 sit outside Factors of 36."
+          }
+        ]
+      },
+      {
+        id: "odd-prime-square",
+        isPractice: false,
+        title: "Odd, Prime & Square Numbers",
+        sets: [
+          { name: "Whole numbers", hint: "0, 1, 2, 3, 4, 5, …" },
+          { name: "Odd numbers", hint: "1, 3, 5, 7, 9, 11, …" },
+          { name: "Prime numbers", hint: "Whole numbers with exactly two factors (2, 3, 5, 7, …)" },
+          { name: "Square numbers", hint: "0, 1, 4, 9, 16, 25, …" }
+        ],
+        steps: [
+          {
+            options: [
+              { shapes: D2_B_IN_A, correct: true },
+              { shapes: D2_OVERLAP, correct: false },
+              { shapes: D2_DISJOINT, correct: false },
+              { shapes: D2_A_IN_B, correct: false }
+            ],
+            explanation: "Every odd number is a whole number, while even numbers are whole numbers that are not odd."
+          },
+          {
+            options: [
+              { shapes: D3_B_C_OVERLAP_IN_A, correct: true },
+              { shapes: D3_CONCENTRIC_C_IN_B_IN_A, correct: false },
+              { shapes: D3_B_C_DISJOINT_IN_A, correct: false },
+              { shapes: D3_THREE_WAY_OVERLAP, correct: false }
+            ],
+            explanation: "Most prime numbers are odd (3, 5, 7, …), but 2 is an even prime number — so Prime numbers extends outside Odd numbers while remaining inside Whole numbers."
+          },
+          {
+            options: [
+              { shapes: D4_IN_A_DBC_LINEAR_CHAIN, correct: true },
+              { shapes: D4_IN_A_B_DISJOINT_CD_OVERLAP_ISOSCELES, correct: false },
+              { shapes: D4_IN_A_D_DISJOINT_BC_OVERLAP_ISOSCELES, correct: false },
+              { shapes: D4_IN_A_BCD_EQUILATERAL_OVERLAP, correct: false }
+            ],
+            explanation: "Square numbers can be odd (1, 9, 25) or even (0, 4, 16), so Square numbers overlaps Odd numbers. However, no square number is prime (0 and 1 have fewer than two factors, and n² for n ≥ 2 is composite), so Square numbers and Prime numbers do not overlap."
+          }
+        ]
+      },
+      {
+        id: "real-irrational-integers-natural",
+        isPractice: false,
+        title: "Real, Irrational, Integers & Natural Numbers",
+        sets: [
+          { name: "Real numbers", hint: "All numbers on the continuous number line" },
+          { name: "Irrational numbers", hint: "Real numbers not expressible as a fraction (e.g. π, √2)" },
+          { name: "Integers", hint: "…, −3, −2, −1, 0, 1, 2, 3, …" },
+          { name: "Natural numbers", hint: "Counting numbers: 1, 2, 3, 4, …" }
+        ],
+        steps: [
+          {
+            options: [
+              { shapes: D2_B_IN_A, correct: true },
+              { shapes: D2_OVERLAP, correct: false },
+              { shapes: D2_DISJOINT, correct: false },
+              { shapes: D2_A_IN_B, correct: false }
+            ],
+            explanation: "Every irrational number lies on the real number line, so Irrational numbers is a subset of Real numbers."
+          },
+          {
+            options: [
+              { shapes: D3_B_C_DISJOINT_IN_A, correct: true },
+              { shapes: D3_B_C_OVERLAP_IN_A, correct: false },
+              { shapes: D3_CONCENTRIC_C_IN_B_IN_A, correct: false },
+              { shapes: D3_THREE_DISJOINT, correct: false }
+            ],
+            explanation: "All integers are real numbers, and every integer n can be written as n/1, so no integer is irrational. The two subsets sit separately inside Real numbers."
+          },
+          {
+            options: [
+              { shapes: D4_IN_A_BC_DISJOINT_D_IN_C, correct: true },
+              { shapes: D4_IN_A_BC_DISJOINT_D_IN_B, correct: false },
+              { shapes: D4_IN_A_BCD_EQUILATERAL_DISJOINT, correct: false },
+              { shapes: D4_IN_A_BC_OVERLAP_D_IN_C, correct: false }
+            ],
+            explanation: "Every natural number (1, 2, 3, …) is an integer, while 0 and negative integers (−1, −2, …) are integers that are not natural numbers."
+          }
+        ]
+      },
+      {
+        id: "real-negative-rational-natural",
+        isPractice: false,
+        title: "Real, Negative, Rational & Natural Numbers",
+        sets: [
+          { name: "Real numbers", hint: "All numbers on the continuous number line" },
+          { name: "Negative numbers", hint: "Real numbers strictly less than 0" },
+          { name: "Rational numbers", hint: "Numbers expressible as p/q with integers p, q (q ≠ 0)" },
+          { name: "Natural numbers", hint: "Counting numbers: 1, 2, 3, 4, …" }
+        ],
+        steps: [
+          {
+            options: [
+              { shapes: D2_B_IN_A, correct: true },
+              { shapes: D2_OVERLAP, correct: false },
+              { shapes: D2_DISJOINT, correct: false },
+              { shapes: D2_A_IN_B, correct: false }
+            ],
+            explanation: "All negative numbers lie on the real number line, whereas 0 and positive numbers are real numbers that are not negative."
+          },
+          {
+            options: [
+              { shapes: D3_B_C_OVERLAP_IN_A, correct: true },
+              { shapes: D3_B_C_DISJOINT_IN_A, correct: false },
+              { shapes: D3_CONCENTRIC_C_IN_B_IN_A, correct: false },
+              { shapes: D3_THREE_WAY_OVERLAP, correct: false }
+            ],
+            explanation: "Both negative numbers and rational numbers are inside Real numbers. Some negative numbers are rational (such as −3 or −1/2) and some are irrational (such as −√2 or −π)."
+          },
+          {
+            options: [
+              { shapes: D4_IN_A_BC_OVERLAP_D_IN_C, correct: true },
+              { shapes: D4_IN_A_BC_OVERLAP_D_IN_BOTH, correct: false },
+              { shapes: D4_IN_A_BCD_EQUILATERAL_OVERLAP, correct: false },
+              { shapes: D4_IN_A_BC_DISJOINT_D_IN_C, correct: false }
+            ],
+            explanation: "Every natural number is positive (so completely outside Negative numbers) and can be written as n/1 (so completely inside Rational numbers)."
+          }
+        ]
+      },
+      {
+        id: "shapes-polygons-triangles-circles",
+        isPractice: false,
+        title: "2D Shapes, Polygons, Triangles & Circles",
+        sets: [
+          { name: "2D shapes", hint: "Flat two-dimensional geometric figures" },
+          { name: "Polygons", hint: "Closed 2D shapes made of straight line segments" },
+          { name: "Triangles", hint: "Three-sided polygons" },
+          { name: "Circles", hint: "Points equidistant from a fixed centre" }
+        ],
+        steps: [
+          {
+            options: [
+              { shapes: D2_B_IN_A, correct: true },
+              { shapes: D2_A_IN_B, correct: false },
+              { shapes: D2_OVERLAP, correct: false },
+              { shapes: D2_DISJOINT, correct: false }
+            ],
+            explanation: "Every polygon is a 2D shape, while curved shapes (such as circles and semicircles) are 2D shapes that are not polygons."
+          },
+          {
+            options: [
+              { shapes: D3_CONCENTRIC_C_IN_B_IN_A, correct: true },
+              { shapes: D3_B_C_DISJOINT_IN_A, correct: false },
+              { shapes: D3_B_C_OVERLAP_IN_A, correct: false },
+              { shapes: D3_THREE_WAY_OVERLAP, correct: false }
+            ],
+            explanation: "Every triangle is a polygon with three straight sides, while quadrilaterals, pentagons, and hexagons are polygons that are not triangles."
+          },
+          {
+            options: [
+              { shapes: D4_IN_A_BD_DISJOINT_C_IN_B, correct: true },
+              { shapes: D4_IN_A_BCD_EQUILATERAL_DISJOINT, correct: false },
+              { shapes: D4_CONCENTRIC_4, correct: false },
+              { shapes: D4_IN_A_BC_OVERLAP_D_IN_B, correct: false }
+            ],
+            explanation: "All triangles sit inside Polygons, whereas circles are 2D shapes with curved boundaries rather than straight sides, so Circles sits completely outside Polygons."
+          }
+        ]
+      },
+      {
+        id: "shapes-polygons-regular-quadrilaterals",
+        isPractice: false,
+        title: "Polygons, Regular Polygons & Quadrilaterals",
+        sets: [
+          { name: "2D shapes", hint: "Flat two-dimensional geometric figures" },
+          { name: "Polygons", hint: "Closed 2D shapes with straight sides" },
+          { name: "Regular polygons", hint: "Polygons with all sides equal and all interior angles equal" },
+          { name: "Quadrilaterals", hint: "Four-sided polygons" }
+        ],
+        steps: [
+          {
+            options: [
+              { shapes: D2_B_IN_A, correct: true },
+              { shapes: D2_OVERLAP, correct: false },
+              { shapes: D2_DISJOINT, correct: false },
+              { shapes: D2_A_IN_B, correct: false }
+            ],
+            explanation: "All polygons are flat 2D shapes, whereas curved shapes are 2D shapes that are not polygons."
+          },
+          {
+            options: [
+              { shapes: D3_CONCENTRIC_C_IN_B_IN_A, correct: true },
+              { shapes: D3_B_C_OVERLAP_IN_A, correct: false },
+              { shapes: D3_B_C_DISJOINT_IN_A, correct: false },
+              { shapes: D3_THREE_WAY_OVERLAP, correct: false }
+            ],
+            explanation: "By definition, every regular polygon is a polygon (while irregular polygons are not regular)."
+          },
+          {
+            options: [
+              { shapes: D4_IN_A_B_CONTAINS_CD_OVERLAP, correct: true },
+              { shapes: D4_IN_A_B_CONTAINS_CD_DISJOINT, correct: false },
+              { shapes: D4_CONCENTRIC_4, correct: false },
+              { shapes: D4_IN_A_BCD_EQUILATERAL_OVERLAP, correct: false }
+            ],
+            explanation: "Both regular polygons and quadrilaterals are subsets of Polygons, so both sit completely inside Polygons. They overlap because squares are both regular polygons and quadrilaterals, whereas rectangles or kites are irregular quadrilaterals and equilateral triangles or regular pentagons are regular polygons with other numbers of sides."
+          }
+        ]
+      },
+      {
+        id: "quadrilaterals-trapeziums-right-angles-rectangles",
+        isPractice: false,
+        title: "Quadrilaterals, Trapeziums & Rectangles",
+        sets: [
+          { name: "Quadrilaterals", hint: "Four-sided polygons" },
+          { name: "Trapeziums", hint: "Quadrilaterals with at least one pair of parallel sides" },
+          { name: "Quadrilaterals with at least one right angle", hint: "Four-sided polygons containing ≥ 1 angle of 90°" },
+          { name: "Rectangles", hint: "Quadrilaterals with four right angles" }
+        ],
+        steps: [
+          {
+            options: [
+              { shapes: D2_B_IN_A, correct: true },
+              { shapes: D2_OVERLAP, correct: false },
+              { shapes: D2_DISJOINT, correct: false },
+              { shapes: D2_A_IN_B, correct: false }
+            ],
+            explanation: "Every trapezium is a quadrilateral, while kites and general irregular quadrilaterals have no parallel sides."
+          },
+          {
+            options: [
+              { shapes: D3_B_C_OVERLAP_IN_A, correct: true },
+              { shapes: D3_CONCENTRIC_C_IN_B_IN_A, correct: false },
+              { shapes: D3_B_C_DISJOINT_IN_A, correct: false },
+              { shapes: D3_THREE_WAY_OVERLAP, correct: false }
+            ],
+            explanation: "Right trapeziums and rectangles have both parallel sides and right angles; non-rectangular parallelograms are trapeziums with no right angles; and a kite with one right angle has no parallel sides."
+          },
+          {
+            options: [
+              { shapes: D4_IN_A_BC_OVERLAP_D_IN_BOTH, correct: true },
+              { shapes: D4_IN_A_BC_OVERLAP_D_IN_C, correct: false },
+              { shapes: D4_CONCENTRIC_4, correct: false },
+              { shapes: D4_IN_A_BCD_EQUILATERAL_OVERLAP, correct: false }
+            ],
+            explanation: "Under the inclusive New Zealand geometric definition, every rectangle has two pairs of parallel sides (so it is a trapezium) and four right angles (so it has at least one right angle)."
+          }
+        ]
+      },
+      {
+        id: "triangles-right-isosceles-equilateral",
+        isPractice: false,
+        title: "Triangles: Right-Angled, Isosceles & Equilateral",
+        sets: [
+          { name: "Triangles", hint: "Three-sided polygons" },
+          { name: "Right-angled triangles", hint: "Triangles with one 90° interior angle" },
+          { name: "Isosceles triangles", hint: "Triangles with at least two equal sides" },
+          { name: "Equilateral triangles", hint: "Triangles with all three sides equal (all angles 60°)" }
+        ],
+        steps: [
+          {
+            options: [
+              { shapes: D2_B_IN_A, correct: true },
+              { shapes: D2_OVERLAP, correct: false },
+              { shapes: D2_DISJOINT, correct: false },
+              { shapes: D2_A_IN_B, correct: false }
+            ],
+            explanation: "Every right-angled triangle is a triangle, while acute and obtuse triangles do not have a 90° angle."
+          },
+          {
+            options: [
+              { shapes: D3_B_C_OVERLAP_IN_A, correct: true },
+              { shapes: D3_B_C_DISJOINT_IN_A, correct: false },
+              { shapes: D3_CONCENTRIC_C_IN_B_IN_A, correct: false },
+              { shapes: D3_THREE_WAY_OVERLAP, correct: false }
+            ],
+            explanation: "A triangle with angles 45°, 45°, and 90° is both right-angled and isosceles, while 30°–60°–90° triangles are right-angled only, and 70°–70°–40° triangles are isosceles only."
+          },
+          {
+            options: [
+              { shapes: D4_IN_A_BC_OVERLAP_D_IN_C, correct: true },
+              { shapes: D4_IN_A_BC_OVERLAP_D_IN_BOTH, correct: false },
+              { shapes: D4_IN_A_BCD_EQUILATERAL_OVERLAP, correct: false },
+              { shapes: D4_IN_A_BC_DISJOINT_D_IN_C, correct: false }
+            ],
+            explanation: "Having three equal sides means having at least two equal sides, so every equilateral triangle is isosceles. However, all its angles are 60°, so it can never be right-angled."
+          }
+        ]
+      },
+      {
+        id: "capital-letters-symmetry",
+        isPractice: false,
+        title: "Symmetry of Capital Letters",
+        sets: [
+          { name: "Capital letters", hint: "A, B, C, D, E, …, Z (standard symmetric block font)" },
+          { name: "Capital letters with exactly 1 line of symmetry", hint: "e.g. A, B, C, D, E, M, T, U, V, W, Y" },
+          { name: "Capital letters with 2 lines of symmetry", hint: "H, I, O, X (in standard block capitals)" },
+          { name: "Capital letters with rotational symmetry", hint: "Order ≥ 2, e.g. H, I, N, O, S, X, Z" }
+        ],
+        steps: [
+          {
+            options: [
+              { shapes: D2_B_IN_A, correct: true },
+              { shapes: D2_OVERLAP, correct: false },
+              { shapes: D2_DISJOINT, correct: false },
+              { shapes: D2_A_IN_B, correct: false }
+            ],
+            explanation: "Letters such as A, B, C, M, and T are capital letters with exactly one line of symmetry, whereas F, G, J, and H do not have exactly one line of symmetry."
+          },
+          {
+            options: [
+              { shapes: D3_B_C_DISJOINT_IN_A, correct: true },
+              { shapes: D3_B_C_OVERLAP_IN_A, correct: false },
+              { shapes: D3_CONCENTRIC_C_IN_B_IN_A, correct: false },
+              { shapes: D3_THREE_DISJOINT, correct: false }
+            ],
+            explanation: "A letter cannot have both 'exactly 1' and '2' lines of symmetry at the same time, so these two sets sit completely separately inside Capital letters."
+          },
+          {
+            options: [
+              { shapes: D4_IN_A_B_DISJOINT_C_IN_D, correct: true },
+              { shapes: D4_IN_A_B_DISJOINT_CD_OVERLAP_ISOSCELES, correct: false },
+              { shapes: D4_IN_A_BCD_LINEAR_CHAIN, correct: false },
+              { shapes: D4_IN_A_BC_DISJOINT_D_IN_C, correct: false }
+            ],
+            explanation: "Any 2D shape with two perpendicular lines of symmetry automatically has 180° rotational symmetry (so H, I, O, X are in both, and the 2-line set sits entirely inside the rotational set), while N, S, and Z have rotational symmetry with zero lines of symmetry. Letters with exactly 1 line of symmetry (such as A or E) have no rotational symmetry."
+          }
+        ]
+      },
+      {
+        id: "whole-primes-odd-multiples-of-5",
+        isPractice: false,
+        title: "Whole Numbers, Primes, Odd Numbers & Multiples of 5",
+        sets: [
+          { name: "Whole numbers", hint: "0, 1, 2, 3, 4, 5, …" },
+          { name: "Prime numbers", hint: "Whole numbers with exactly two factors (2, 3, 5, 7, …)" },
+          { name: "Odd numbers", hint: "1, 3, 5, 7, 9, 11, …" },
+          { name: "Multiples of 5", hint: "0, 5, 10, 15, 20, …" }
+        ],
+        steps: [
+          stepOf(D2_B_IN_A, [D2_OVERLAP, D2_DISJOINT, D2_A_IN_B],
+            "Every prime number is a whole number, while 0, 1 and numbers such as 4 and 9 are whole numbers that are not prime."),
+          stepOf(D3_B_C_OVERLAP_IN_A, [D3_B_C_DISJOINT_IN_A, D3_CONCENTRIC_C_IN_B_IN_A, D3_THREE_WAY_OVERLAP],
+            "Primes such as 3, 5 and 7 are odd, but 2 is an even prime, and numbers such as 9 and 15 are odd but not prime. So Prime numbers and Odd numbers overlap."),
+          stepOf(D4_IN_A_C_MIDDLE_BD_OVERLAP_INSIDE, [D4_IN_A_BCD_EQUILATERAL_OVERLAP, D4_IN_A_BCD_LINEAR_CHAIN, D4_IN_A_BC_OVERLAP_D_IN_BOTH],
+            "The only prime that is a multiple of 5 is 5 itself, and 5 is odd. So Multiples of 5 overlaps Prime numbers only inside Odd numbers, and it also holds odd numbers such as 15 and even numbers such as 10 that are not prime.")
+        ]
+      },
+      {
+        id: "natural-powers-of-2-and-4-even",
+        isPractice: false,
+        title: "Natural Numbers, Powers of 2, Powers of 4 & Even Numbers",
+        sets: [
+          { name: "Natural numbers", hint: "Counting numbers: 1, 2, 3, 4, 5, …" },
+          { name: "Powers of 2", hint: "2, 4, 8, 16, 32, … (2¹, 2², 2³, …)" },
+          { name: "Powers of 4", hint: "4, 16, 64, 256, … (4¹, 4², 4³, …)" },
+          { name: "Even numbers", hint: "2, 4, 6, 8, 10, …" }
+        ],
+        steps: [
+          stepOf(D2_B_IN_A, [D2_OVERLAP, D2_DISJOINT, D2_A_IN_B],
+            "Every power of 2 is a natural number, while numbers such as 3, 5 and 6 are natural numbers that are not powers of 2."),
+          stepOf(D3_CONCENTRIC_C_IN_B_IN_A, [D3_B_C_OVERLAP_IN_A, D3_B_C_DISJOINT_IN_A, D3_THREE_WAY_OVERLAP],
+            "Every power of 4 is also a power of 2, because 4ⁿ = 2²ⁿ (for example, 16 = 4² = 2⁴). Powers of 2 such as 2 and 8 are not powers of 4."),
+          stepOf(D4_CONCENTRIC_A_D_B_C, [D4_CONCENTRIC_4, D4_CONCENTRIC_A_B_D_C, D4_IN_A_C_IN_B_D_OVERLAPS_BOTH],
+            "Every power of 2 here is even (2, 4, 8, …), so Powers of 2 sits inside Even numbers. Even numbers such as 6 and 10 are not powers of 2, and odd numbers such as 3 are not even, so the sets nest as Natural ⊃ Even ⊃ Powers of 2 ⊃ Powers of 4.")
+        ]
+      },
+      {
+        id: "quadrilaterals-parallelograms-rhombuses-squares",
+        isPractice: false,
+        title: "Quadrilaterals, Parallelograms, Rhombuses & Squares",
+        sets: [
+          { name: "Quadrilaterals", hint: "Four-sided polygons" },
+          { name: "Parallelograms", hint: "Quadrilaterals with two pairs of parallel sides" },
+          { name: "Rhombuses", hint: "Quadrilaterals with four equal sides" },
+          { name: "Squares", hint: "Quadrilaterals with four equal sides and four right angles" }
+        ],
+        steps: [
+          stepOf(D2_B_IN_A, [D2_OVERLAP, D2_DISJOINT, D2_A_IN_B],
+            "Every parallelogram is a quadrilateral, while kites and other irregular quadrilaterals do not have two pairs of parallel sides."),
+          stepOf(D3_CONCENTRIC_C_IN_B_IN_A, [D3_B_C_OVERLAP_IN_A, D3_B_C_DISJOINT_IN_A, D3_THREE_WAY_OVERLAP],
+            "A rhombus has both pairs of opposite sides parallel, so every rhombus is a parallelogram. A parallelogram with unequal adjacent sides (such as a rectangle that is not a square) is not a rhombus."),
+          stepOf(D4_CONCENTRIC_4, [D4_IN_A_BC_OVERLAP_D_IN_BOTH, D4_IN_A_B_CONTAINS_CD_OVERLAP, D4_IN_A_C_IN_B_D_OVERLAPS_BOTH],
+            "Every square has four equal sides, so it is a rhombus, and therefore also a parallelogram and a quadrilateral. Each set sits completely inside the one before it.")
+        ]
+      },
+      {
+        id: "3d-shapes-polyhedra-prisms-cylinders",
+        isPractice: false,
+        title: "3D Shapes, Polyhedra, Prisms & Cylinders",
+        sets: [
+          { name: "3D shapes", hint: "Solid figures such as cubes, cones and spheres" },
+          { name: "Polyhedra", hint: "3D shapes whose faces are all flat polygons" },
+          { name: "Prisms", hint: "Polyhedra with two identical parallel polygon ends and a constant cross-section" },
+          { name: "Cylinders", hint: "Two parallel circular faces joined by a curved surface" }
+        ],
+        steps: [
+          stepOf(D2_B_IN_A, [D2_OVERLAP, D2_DISJOINT, D2_A_IN_B],
+            "Every polyhedron is a 3D shape, while spheres, cones and cylinders have curved surfaces and are not polyhedra."),
+          stepOf(D3_CONCENTRIC_C_IN_B_IN_A, [D3_B_C_OVERLAP_IN_A, D3_B_C_DISJOINT_IN_A, D3_THREE_WAY_OVERLAP],
+            "Every prism has only flat polygon faces, so it is a polyhedron. Pyramids are polyhedra that are not prisms."),
+          stepOf(D4_IN_A_BD_DISJOINT_C_IN_B, [D4_IN_A_C_IN_B_D_OVERLAPS_BOTH, D4_IN_A_BC_DISJOINT_D_IN_B, D4_IN_A_B_CONTAINS_CD_DISJOINT],
+            "A cylinder has a curved surface, so it is not a polyhedron, and its circular ends mean it is not a prism either. Cylinders sit inside 3D shapes but completely outside Polyhedra and Prisms.")
+        ]
+      },
+      {
+        id: "equations-one-solution-linear-quadratic",
+        isPractice: false,
+        title: "Equations, One Solution, Linear & Quadratic",
+        sets: [
+          { name: "Equations", hint: "Statements that two expressions are equal" },
+          { name: "Equations with exactly one solution", hint: "e.g. x + 3 = 5 (only x = 2) or 2ˣ = 8 (only x = 3)" },
+          { name: "Linear equations", hint: "ax + b = c, where a ≠ 0" },
+          { name: "Quadratic equations", hint: "ax² + bx + c = 0, where a ≠ 0" }
+        ],
+        steps: [
+          stepOf(D2_B_IN_A, [D2_OVERLAP, D2_DISJOINT, D2_A_IN_B],
+            "An equation with exactly one solution is an equation, but many equations have no solutions (such as x + 1 = x) or more than one (such as x² = 4)."),
+          stepOf(D3_CONCENTRIC_C_IN_B_IN_A, [D3_B_C_OVERLAP_IN_A, D3_B_C_DISJOINT_IN_A, D3_THREE_WAY_OVERLAP],
+            "Solving ax + b = c with a ≠ 0 always gives exactly one solution, x = (c − b) ÷ a. Equations such as 2ˣ = 8 also have exactly one solution but are not linear."),
+          stepOf(D4_IN_A_C_IN_B_D_OVERLAPS_B_ONLY, [D4_IN_A_C_IN_B_D_OVERLAPS_BOTH, D4_IN_A_BD_DISJOINT_C_IN_B, D4_IN_A_B_CONTAINS_CD_DISJOINT],
+            "A quadratic equation can have two solutions (x² = 4), none (x² = −1) or exactly one (x² = 0). So Quadratic equations overlaps Equations with exactly one solution but also extends outside it, and it never overlaps Linear equations.")
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // SORTING ITEMS (class projector mode). Format: "label@bits", where bits give membership
+    // of sets 1-4 in order (1 = member). "0000" means not in the first set at all.
+    // =========================================================================
+    const TOPIC_ITEMS = {
+      "living-things-practice": ["Mushroom@1000","Bacteria@1000","Yeast@1000","Fern@1100","Pōhutukawa@1100","Daisy@1100","Moss@1100","Sparrow@1010","Snapper@1010","Cat@1010","Tūī@1010","Labrador@1011","Pug@1011","Border collie@1011","Husky@1011","Rock@0000","Bicycle@0000","Sunlight@0000","Water@0000"],
+      "number-sets-multiples": ["1@1000","5@1000","7@1000","2@1100","4@1100","10@1100","3@1010","9@1010","15@1010","6@1110","18@1110","30@1110","12@1111","24@1111","36@1111","60@1111","−4@0000","½@0000","2.5@0000"],
+      "whole-numbers-factors": ["5@1000","7@1000","10@1000","20@1000","6@1100","12@1100","18@1100","36@1100","3@1110","9@1110","2@1101","4@1101","1@1111","8@1001","16@1001","−2@0000","½@0000","1.5@0000"],
+      "odd-prime-square": ["6@1000","10@1000","12@1000","15@1100","21@1100","3@1110","5@1110","7@1110","2@1010","1@1101","9@1101","25@1101","0@1001","4@1001","16@1001","−5@0000","½@0000","π@0000"],
+      "real-irrational-integers-natural": ["½@1000","0.75@1000","−2.5@1000","0.333…@1000","π@1100","√2@1100","√3@1100","−√5@1100","0@1010","−3@1010","−10@1010","1@1011","5@1011","42@1011","100@1011","i@0000","√(−4)@0000"],
+      "real-negative-rational-natural": ["π@1000","√2@1000","√5@1000","−√2@1100","−π@1100","−√7@1100","−3@1110","−½@1110","−0.25@1110","0@1010","½@1010","0.75@1010","2.5@1010","1@1011","7@1011","100@1011","i@0000","√(−9)@0000"],
+      "shapes-polygons-triangles-circles": ["Semicircle@1000","Ellipse@1000","Crescent@1000","Square@1100","Pentagon@1100","Hexagon@1100","Rectangle@1100","Equilateral triangle@1110","Right-angled triangle@1110","Scalene triangle@1110","Circle@1001","Clock face@1001","Coin face@1001","Cube@0000","Sphere@0000","Cone@0000"],
+      "shapes-polygons-regular-quadrilaterals": ["Circle@1000","Semicircle@1000","Ellipse@1000","Scalene triangle@1100","Irregular pentagon@1100","Irregular hexagon@1100","Equilateral triangle@1110","Regular pentagon@1110","Regular hexagon@1110","Regular octagon@1110","Rectangle@1101","Kite@1101","Trapezium@1101","Rhombus@1101","Square@1111","Cube@0000","Sphere@0000","Cylinder@0000"],
+      "quadrilaterals-trapeziums-right-angles-rectangles": ["Kite@1000","Dart@1000","Irregular quadrilateral@1000","Parallelogram@1100","Rhombus@1100","Rhombus with a 60° angle@1100","Isosceles trapezium@1100","Right trapezium@1110","Kite with a 90° angle@1010","Rectangle 4 × 6@1111","Square@1111","Triangle@0000","Pentagon@0000","Circle@0000"],
+      "triangles-right-isosceles-equilateral": ["50°, 60°, 70°@1000","40°, 60°, 80°@1000","20°, 30°, 130°@1000","30°, 60°, 90°@1100","Sides 3, 4, 5@1100","Sides 6, 8, 10@1100","45°, 45°, 90°@1110","Right isosceles@1110","70°, 70°, 40°@1010","Sides 5, 5, 8@1010","Sides 7, 7, 3@1010","60°, 60°, 60°@1011","Sides 4, 4, 4@1011","Square@0000","Rectangle@0000","Circle@0000"],
+      "capital-letters-symmetry": ["F@1000","G@1000","J@1000","R@1000","A@1100","E@1100","M@1100","T@1100","U@1100","N@1001","S@1001","Z@1001","H@1011","I@1011","O@1011","X@1011","5@0000","&@0000","g@0000"],
+      "whole-primes-odd-multiples-of-5": ["4@1000","6@1000","8@1000","12@1000","2@1100","3@1110","7@1110","11@1110","5@1111","1@1010","9@1010","21@1010","15@1011","25@1011","0@1001","10@1001","20@1001","40@1001","−5@0000","½@0000","2.5@0000"],
+      "natural-powers-of-2-and-4-even": ["1@1000","3@1000","5@1000","9@1000","6@1001","10@1001","12@1001","14@1001","2@1101","8@1101","32@1101","128@1101","4@1111","16@1111","64@1111","256@1111","0@0000","−2@0000","½@0000"],
+      "quadrilaterals-parallelograms-rhombuses-squares": ["Kite@1000","Dart@1000","Trapezium@1000","Right trapezium@1000","Rectangle 3 × 5@1100","Rectangle 2 × 7@1100","Parallelogram@1100","Rhombus@1110","Rhombus with a 60° angle@1110","Square@1111","Square, side 4 cm@1111","Triangle@0000","Pentagon@0000","Circle@0000"],
+      "3d-shapes-polyhedra-prisms-cylinders": ["Sphere@1000","Cone@1000","Hemisphere@1000","Ice-cream cone@1000","Square-based pyramid@1100","Pentagonal pyramid@1100","Tetrahedron@1100","Octahedron@1100","Cube@1110","Cuboid@1110","Triangular prism@1110","Hexagonal prism@1110","Cylinder@1001","Tin can@1001","Paper towel roll@1001","Circle@0000","Square@0000","Triangle@0000"],
+      "equations-one-solution-linear-quadratic": ["x + 1 = x + 2@1000","2x = 2x@1000","|x| = 3@1000","2ˣ = 8@1100","x³ = 8@1100","√x = 3@1100","x + 3 = 5@1110","4x − 7 = 9@1110","x ÷ 2 = 6@1110","x² = 0@1101","x² − 6x + 9 = 0@1101","(x − 2)² = 0@1101","x² = 9@1001","x² + 1 = 0@1001","x² − 5x + 6 = 0@1001","3x + 5@0000","x² − 4@0000","7 + 2@0000"]
+    };
+
+    // Application State
+    let currentTopicIndex = 0;
+    let currentStepIndex = 0;
+    let stepAnsweredCorrectly = false;
+    let wrongGuessesInCurrentStep = new Set();
+    let topicStepOptionsOrder = {};
+    let topicCompletion = TOPICS.map(() => [false, false, false]);
+    let firstTryCorrect = TOPICS.map(() => [false, false, false]);
+
+    // DOM References
+    const topicSelect = document.getElementById("topicSelect");
+    const scoreBadge = document.getElementById("scoreBadge");
+    const topicCounter = document.getElementById("topicCounter");
+    const topicTitle = document.getElementById("topicTitle");
+    const stepInstruction = document.getElementById("stepInstruction");
+    const setsList = document.getElementById("setsList");
+    const vennGrid = document.getElementById("vennGrid");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const feedbackText = document.getElementById("feedbackText");
+    const feedbackActions = document.getElementById("feedbackActions");
+    const overviewBtn = document.getElementById("overviewBtn");
+    const resetTopicBtn = document.getElementById("resetTopicBtn");
+    const overviewModal = document.getElementById("overviewModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const overviewList = document.getElementById("overviewList");
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getStepOptions(topicIdx, stepIdx) {
+      const key = `${topicIdx}-${stepIdx}`;
+      if (!topicStepOptionsOrder[key]) {
+        topicStepOptionsOrder[key] = shuffleArray(TOPICS[topicIdx].steps[stepIdx].options);
+      }
+      return topicStepOptionsOrder[key];
+    }
+
+    function populateTopicDropdown() {
+      topicSelect.innerHTML = "";
+      TOPICS.forEach((topic, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = topic.isPractice
+          ? `Practice: ${topic.title.replace(" (Practice Round)", "")}`
+          : `${idx}. ${topic.title}`;
+        topicSelect.appendChild(opt);
+      });
+    }
+
+    function updateScoreBadge() {
+      let mathsScore = 0;
+      TOPICS.forEach((topic, tIdx) => {
+        if (!topic.isPractice) {
+          firstTryCorrect[tIdx].forEach(val => {
+            if (val) mathsScore += 1;
+          });
+        }
+      });
+      scoreBadge.textContent = `Maths Score: ${mathsScore} / ${(TOPICS.length - 1) * 3}`;
+    }
+
+    function renderDiagramSVG(shapes) {
+      const sorted = [...shapes].sort((a, b) => b.r - a.r);
+
+      const svgParts = [
+        `<svg class="venn-svg" viewBox="0 0 240 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`,
+        `<rect x="6" y="6" width="228" height="158" rx="10" fill="#fcfdfe" stroke="#e2e8f0" stroke-width="1.2" />`
+      ];
+
+      sorted.forEach(shape => {
+        const style = SET_STYLES[shape.set];
+        svgParts.push(
+          `<circle cx="${shape.cx}" cy="${shape.cy}" r="${shape.r}" fill="${style.fill}" stroke="${style.stroke}" stroke-width="3" />`
+        );
+      });
+
+      svgParts.push(`</svg>`);
+      return svgParts.join("");
+    }
+
+    function renderLeftPanel() {
+      const topic = TOPICS[currentTopicIndex];
+      const visibleCount = currentStepIndex + 2;
+
+      if (topic.isPractice) {
+        topicCounter.textContent = "Practice Round";
+        topicCounter.classList.add("practice");
+      } else {
+        topicCounter.textContent = `Topic ${currentTopicIndex} of ${TOPICS.length - 1}`;
+        topicCounter.classList.remove("practice");
+      }
+
+      topicTitle.textContent = topic.title;
+
+      for (let i = 0; i < 3; i++) {
+        const pill = document.getElementById(`pill-${i}`);
+        pill.className = "step-pill";
+        if (topicCompletion[currentTopicIndex][i]) {
+          pill.classList.add("done");
+        } else if (i === currentStepIndex) {
+          pill.classList.add("active");
+        }
+      }
+
+      const stepPrompts = [
+        "Step 1 of 3: Choose the Venn diagram that shows the relationship between the first two sets.",
+        "Step 2 of 3: A third set has been added. Choose the updated Venn diagram for all three sets.",
+        "Step 3 of 3: The final set has been added. Choose the completed four-set Venn diagram."
+      ];
+      stepInstruction.textContent = stepPrompts[currentStepIndex];
+
+      setsList.innerHTML = "";
+      topic.sets.forEach((setObj, idx) => {
+        if (idx < visibleCount) {
+          const isNew = (currentStepIndex === 0 && idx < 2) || (idx === visibleCount - 1 && currentStepIndex > 0);
+          const card = document.createElement("div");
+          card.className = `set-card set-theme-${idx} ${isNew ? "newly-added" : ""}`;
+          card.innerHTML = `
+            <div class="set-swatch"></div>
+            <div class="set-info">
+              <div class="set-label-row">
+                <span class="set-name">${setObj.name}</span>
+                ${isNew && currentStepIndex > 0 ? `<span class="new-tag">Added</span>` : ""}
+              </div>
+              <span class="set-hint">${setObj.hint}</span>
+            </div>
+          `;
+          setsList.appendChild(card);
+        } else {
+          const locked = document.createElement("div");
+          locked.className = "set-locked";
+          locked.innerHTML = `
+            <span class="locked-dot"></span>
+            <span>Set ${idx + 1} unlocks after Step ${idx - 1}</span>
+          `;
+          setsList.appendChild(locked);
+        }
+      });
+    }
+
+    function renderGrid() {
+      const options = getStepOptions(currentTopicIndex, currentStepIndex);
+      const letters = ["A", "B", "C", "D"];
+      vennGrid.innerHTML = "";
+
+      options.forEach((opt, idx) => {
+        const card = document.createElement("div");
+        card.className = "option-card";
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-label", `Option ${letters[idx]}`);
+
+        const isWrong = wrongGuessesInCurrentStep.has(idx);
+        const isCorrectShown = stepAnsweredCorrectly && opt.correct;
+
+        if (isWrong) {
+          card.classList.add("wrong", "disabled");
+        } else if (isCorrectShown) {
+          card.classList.add("correct", "disabled");
+        } else if (stepAnsweredCorrectly) {
+          card.classList.add("disabled");
+        }
+
+        let badgeHtml = "";
+        if (isWrong) {
+          badgeHtml = `<span class="option-status-icon">Not quite</span>`;
+        } else if (isCorrectShown) {
+          badgeHtml = `<span class="option-status-icon">Correct ✓</span>`;
+        }
+
+        card.innerHTML = `
+          <span class="option-letter">${letters[idx]}</span>
+          ${badgeHtml}
+          ${renderDiagramSVG(opt.shapes)}
+        `;
+
+        if (projectorMode && isCorrectShown) {
+          card.classList.add("explorable");
+          card.addEventListener("click", openExplore);
+          card.addEventListener("keydown", e => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openExplore(); }
+          });
+        }
+
+        if (!stepAnsweredCorrectly && !isWrong) {
+          card.addEventListener("click", () => handleOptionSelect(idx));
+          card.addEventListener("keydown", e => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              handleOptionSelect(idx);
+            }
+          });
+        }
+
+        vennGrid.appendChild(card);
+      });
+    }
+
+    function handleOptionSelect(optionIdx) {
+      if (stepAnsweredCorrectly || wrongGuessesInCurrentStep.has(optionIdx)) return;
+
+      const options = getStepOptions(currentTopicIndex, currentStepIndex);
+      const chosen = options[optionIdx];
+      const stepData = TOPICS[currentTopicIndex].steps[currentStepIndex];
+
+      if (chosen.correct) {
+        stepAnsweredCorrectly = true;
+        topicCompletion[currentTopicIndex][currentStepIndex] = true;
+        if (wrongGuessesInCurrentStep.size === 0) {
+          firstTryCorrect[currentTopicIndex][currentStepIndex] = true;
+        }
+        updateScoreBadge();
+        renderLeftPanel();
+        renderGrid();
+        showSuccessFeedback(stepData.explanation);
+      } else {
+        wrongGuessesInCurrentStep.add(optionIdx);
+        renderGrid();
+        showErrorFeedback();
+      }
+    }
+
+    function showErrorFeedback() {
+      feedbackBox.className = "feedback-box error visible";
+      feedbackText.innerHTML = `
+        <strong>Not quite — look closely at overlaps and subsets.</strong>
+        <span>Check whether every member of one set belongs to another, whether the sets share some members, or whether they have no members in common at all.</span>
+      `;
+      feedbackActions.innerHTML = "";
+    }
+
+    function showSuccessFeedback(explanation) {
+      feedbackBox.className = "feedback-box success visible";
+      feedbackText.innerHTML = `
+        <strong>Spot on!</strong>
+        <span>${explanation}</span>
+        ${projectorMode ? `<span class="explore-tip">Click the correct diagram to enlarge it and sort examples into its regions.</span>` : ""}
+      `;
+
+      feedbackActions.innerHTML = "";
+
+      if (currentStepIndex < 2) {
+        const nextStepBtn = document.createElement("button");
+        nextStepBtn.type = "button";
+        nextStepBtn.className = "btn btn-primary";
+        nextStepBtn.textContent = currentStepIndex === 0 ? "Add 3rd Set →" : "Add 4th Set →";
+        nextStepBtn.addEventListener("click", () => {
+          currentStepIndex += 1;
+          stepAnsweredCorrectly = false;
+          wrongGuessesInCurrentStep.clear();
+          feedbackBox.className = "feedback-box";
+          renderAll();
+        });
+        feedbackActions.appendChild(nextStepBtn);
+      } else {
+        const hasNextTopic = currentTopicIndex < TOPICS.length - 1;
+        const nextTopicBtn = document.createElement("button");
+        nextTopicBtn.type = "button";
+        nextTopicBtn.className = "btn btn-primary";
+        nextTopicBtn.textContent = hasNextTopic ? "Next Topic →" : "View All Topics Summary";
+        nextTopicBtn.addEventListener("click", () => {
+          if (hasNextTopic) {
+            loadTopic(currentTopicIndex + 1);
+          } else {
+            openOverviewModal();
+          }
+        });
+        feedbackActions.appendChild(nextTopicBtn);
+      }
+    }
+
+    function loadTopic(topicIdx) {
+      currentTopicIndex = topicIdx;
+      currentStepIndex = 0;
+      stepAnsweredCorrectly = false;
+      wrongGuessesInCurrentStep.clear();
+      topicSelect.value = topicIdx;
+      feedbackBox.className = "feedback-box";
+      renderAll();
+    }
+
+    function renderAll() {
+      renderLeftPanel();
+      renderGrid();
+    }
+
+    function openOverviewModal() {
+      overviewList.innerHTML = "";
+      TOPICS.forEach((topic, idx) => {
+        const completedSteps = topicCompletion[idx].filter(Boolean).length;
+        const row = document.createElement("div");
+        row.className = `overview-row ${topic.isPractice ? "practice-row" : ""}`;
+
+        let chipClass = "todo";
+        let chipText = "Not started";
+        if (completedSteps === 3) {
+          chipClass = "done";
+          chipText = "Completed ✓";
+        } else if (completedSteps > 0) {
+          chipClass = "progress";
+          chipText = `Step ${completedSteps} / 3`;
+        }
+
+        row.innerHTML = `
+          <div>
+            <div class="overview-title">${topic.isPractice ? "Practice: " : `${idx}. `}${topic.title}</div>
+            <div class="overview-sets">${topic.sets.map(s => s.name).join(" • ")}</div>
+          </div>
+          <span class="status-chip ${chipClass}">${chipText}</span>
+        `;
+
+        row.addEventListener("click", () => {
+          overviewModal.classList.remove("open");
+          loadTopic(idx);
+        });
+
+        overviewList.appendChild(row);
+      });
+      overviewModal.classList.add("open");
+    }
+
+    topicSelect.addEventListener("change", e => {
+      loadTopic(Number(e.target.value));
+    });
+
+    resetTopicBtn.addEventListener("click", () => {
+      delete topicStepOptionsOrder[`${currentTopicIndex}-0`];
+      delete topicStepOptionsOrder[`${currentTopicIndex}-1`];
+      delete topicStepOptionsOrder[`${currentTopicIndex}-2`];
+      [0, 1, 2].forEach(n => { delete placements[`${currentTopicIndex}-${n}`]; delete itemOrders[`${currentTopicIndex}-${n}`]; });
+      topicCompletion[currentTopicIndex] = [false, false, false];
+      firstTryCorrect[currentTopicIndex] = [false, false, false];
+      updateScoreBadge();
+      loadTopic(currentTopicIndex);
+    });
+
+    overviewBtn.addEventListener("click", openOverviewModal);
+    closeModalBtn.addEventListener("click", () => overviewModal.classList.remove("open"));
+    overviewModal.addEventListener("click", e => {
+      if (e.target === overviewModal) overviewModal.classList.remove("open");
+    });
+
+    document.addEventListener("keydown", e => {
+      if (exploreOverlay.classList.contains("open")) {
+        if (e.key === "Escape") closeExplore();
+        return;
+      }
+      if (overviewModal.classList.contains("open")) {
+        if (e.key === "Escape") overviewModal.classList.remove("open");
+        return;
+      }
+
+      const key = e.key.toUpperCase();
+      const map = { A: 0, B: 1, C: 2, D: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
+      if (key in map && !stepAnsweredCorrectly) {
+        handleOptionSelect(map[key]);
+      } else if (e.key === "Enter" && stepAnsweredCorrectly) {
+        const primaryAction = feedbackActions.querySelector(".btn-primary");
+        if (primaryAction) primaryAction.click();
+      } else if (key === "E" && projectorMode && stepAnsweredCorrectly) {
+        openExplore();
+      }
+    });
+
+    // =========================================================================
+    // CLASS PROJECTOR MODE + ENLARGED DIAGRAM WITH SORTING PANEL
+    // =========================================================================
+    let projectorMode = false;
+    const placements = {};   // "topic-step" -> [{ idx, key }] items already sorted
+    const itemOrders = {};   // "topic-step" -> shuffled item order
+    let ex = null;           // state of the open explore view
+
+    const exploreOverlay = document.getElementById("exploreOverlay");
+    const exploreDiagram = document.getElementById("exploreDiagram");
+    const exploreLegend = document.getElementById("exploreLegend");
+    const exploreTitle = document.getElementById("exploreTitle");
+    const exploreCount = document.getElementById("exploreCount");
+    const itemList = document.getElementById("itemList");
+    const explorePopup = document.getElementById("explorePopup");
+    const projectorBtn = document.getElementById("projectorBtn");
+    let popupTimer = null;
+
+    const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    function setProjector(on) {
+      projectorMode = on;
+      document.body.classList.toggle("projector", on);
+      projectorBtn.textContent = on ? "Exit Projector Mode" : "Class Projector Mode";
+      if (on) {
+        Promise.resolve(document.documentElement.requestFullscreen && document.documentElement.requestFullscreen()).catch(() => {});
+      } else {
+        if (document.fullscreenElement) Promise.resolve(document.exitFullscreen()).catch(() => {});
+        closeExplore();
+      }
+      renderGrid();
+      if (stepAnsweredCorrectly) showSuccessFeedback(TOPICS[currentTopicIndex].steps[currentStepIndex].explanation);
+    }
+
+    // Which sets contain the point (x, y) in the open diagram? Returns e.g. "1101".
+    function regionAt(x, y) {
+      let key = "";
+      for (let i = 0; i < ex.k; i++) {
+        const c = ex.shapes.find(s => s.set === i);
+        key += c && (x - c.cx) ** 2 + (y - c.cy) ** 2 <= c.r * c.r ? "1" : "0";
+      }
+      return key;
+    }
+
+    // Candidate label positions for every region, deepest points first
+    function regionPoints() {
+      const map = {};
+      for (let x = 8; x <= 232; x += 3) {
+        for (let y = 8; y <= 162; y += 3) {
+          let d = 99;
+          ex.shapes.forEach(c => { d = Math.min(d, Math.abs(Math.hypot(x - c.cx, y - c.cy) - c.r)); });
+          d = Math.min(d, x - 6, 234 - x, y - 6, 164 - y);
+          (map[regionAt(x, y)] = map[regionAt(x, y)] || []).push({ x, y, d });
+        }
+      }
+      Object.values(map).forEach(a => a.sort((p, q) => q.d - p.d));
+      return map;
+    }
+
+    function layoutPills() {
+      const used = {};
+      const inFrame = (p, w) => p.x - w / 2 >= 8 && p.x + w / 2 <= 232 && p.y - 5 >= 8 && p.y + 5 <= 162;
+      const inRegion = (p, w, key) => [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]]
+        .every(([a, b]) => regionAt(p.x + a * w / 2, p.y + b * 5.5) === key);
+      const clear = (p, w, taken) => taken.every(u => Math.abs(u.x - p.x) >= (u.w + w) / 2 + 1 || Math.abs(u.y - p.y) >= 10);
+      return ex.placed.map(({ idx, key }) => {
+        const label = ex.items[idx].label;
+        const w = label.length * 3.7 + 8;
+        const list = ex.points[key] || [];
+        const taken = used[key] = used[key] || [];
+        const pick = list.find(p => inFrame(p, w) && inRegion(p, w, key) && clear(p, w, taken))
+          || list.find(p => inFrame(p, w) && clear(p, w, taken))
+          || list[0] || { x: 120, y: 85 };
+        taken.push({ x: pick.x, y: pick.y, w });
+        return { idx, label, w, x: pick.x, y: pick.y };
+      });
+    }
+
+    function openExplore() {
+      const topic = TOPICS[currentTopicIndex];
+      const key = `${currentTopicIndex}-${currentStepIndex}`;
+      const items = (TOPIC_ITEMS[topic.id] || []).map(str => {
+        const i = str.lastIndexOf("@");
+        return { label: str.slice(0, i), bits: str.slice(i + 1) };
+      });
+      if (!items.length) return;
+      if (!itemOrders[key]) itemOrders[key] = shuffleArray(items.map((_, i) => i));
+      ex = {
+        key, items, k: currentStepIndex + 2, selected: null,
+        shapes: getStepOptions(currentTopicIndex, currentStepIndex).find(o => o.correct).shapes,
+        order: itemOrders[key], placed: placements[key] || []
+      };
+      ex.points = regionPoints();
+      exploreTitle.textContent = `${topic.title} — Step ${currentStepIndex + 1}`;
+      exploreLegend.innerHTML = topic.sets.slice(0, ex.k).map((setObj, i) =>
+        `<span class="legend-chip"><span class="legend-dot" style="border-color:${SET_STYLES[i].stroke};background:${SET_STYLES[i].fill}"></span>${setObj.name}</span>`
+      ).join("");
+      hidePopup();
+      exploreOverlay.classList.add("open");
+      renderExplore();
+    }
+
+    function closeExplore() {
+      if (ex) placements[ex.key] = ex.placed;
+      ex = null;
+      hidePopup();
+      exploreOverlay.classList.remove("open");
+    }
+
+    function renderExplore() {
+      const sorted = [...ex.shapes].sort((a, b) => b.r - a.r);
+      const circles = sorted.map(s => {
+        const st = SET_STYLES[s.set];
+        return `<circle cx="${s.cx}" cy="${s.cy}" r="${s.r}" fill="${st.fill}" stroke="${st.stroke}" stroke-width="2.5" />`;
+      }).join("");
+      const pills = layoutPills().map(p =>
+        `<g data-idx="${p.idx}" style="cursor:pointer"><rect x="${p.x - p.w / 2}" y="${p.y - 5}" width="${p.w}" height="10" rx="5" fill="#fff" stroke="#334155" stroke-width="0.6" />` +
+        `<text x="${p.x}" y="${p.y + 2.3}" text-anchor="middle" font-size="6.2" font-weight="600" fill="#0f172a">${esc(p.label)}</text></g>`
+      ).join("");
+      exploreDiagram.innerHTML =
+        `<svg class="explore-svg" viewBox="0 0 240 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Enlarged Venn diagram">` +
+        `<rect x="6" y="6" width="228" height="158" rx="10" fill="#fcfdfe" stroke="#e2e8f0" stroke-width="1.2" />${circles}${pills}</svg>`;
+
+      const left = ex.order.filter(i => !ex.placed.some(p => p.idx === i));
+      exploreCount.textContent = left.length
+        ? `${left.length} item${left.length === 1 ? "" : "s"} left to sort`
+        : "All items sorted ✓";
+      itemList.innerHTML = "";
+      left.forEach(i => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "item-chip" + (ex.selected === i ? " selected" : "");
+        b.textContent = ex.items[i].label;
+        b.addEventListener("click", () => {
+          ex.selected = ex.selected === i ? null : i;
+          hidePopup();
+          renderExplore();
+        });
+        itemList.appendChild(b);
+      });
+    }
+
+    function explainReject(item, want, got) {
+      const names = TOPICS[currentTopicIndex].sets.map(s => s.name);
+      const diffs = [];
+      for (let i = 0; i < ex.k; i++) {
+        if (want[i] !== got[i]) {
+          diffs.push(want[i] === "1"
+            ? `belongs to “${names[i]}”, but this region is outside it`
+            : `is not in “${names[i]}”, but this region is inside it`);
+        }
+      }
+      return `<strong>Not here.</strong> “${esc(item.label)}” ${diffs.slice(0, 2).join(", and it ")}.`;
+    }
+
+    function showPopup(html) {
+      explorePopup.innerHTML = html;
+      explorePopup.classList.add("show");
+      clearTimeout(popupTimer);
+      popupTimer = setTimeout(hidePopup, 6000);
+    }
+
+    function hidePopup() {
+      clearTimeout(popupTimer);
+      explorePopup.classList.remove("show");
+    }
+
+    exploreDiagram.addEventListener("click", e => {
+      if (!ex) return;
+      const pill = e.target.closest("[data-idx]");
+      if (pill && ex.selected === null) {
+        ex.placed = ex.placed.filter(p => p.idx !== Number(pill.dataset.idx));
+        renderExplore();
+        return;
+      }
+      if (ex.selected === null) {
+        showPopup("Choose an item from the list first.");
+        return;
+      }
+      const svg = exploreDiagram.querySelector("svg");
+      const r = svg.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width * 240;
+      const y = (e.clientY - r.top) / r.height * 170;
+      const clicked = regionAt(x, y);
+      const item = ex.items[ex.selected];
+      const want = item.bits.slice(0, ex.k);
+      if (clicked === want) {
+        ex.placed.push({ idx: ex.selected, key: clicked });
+        ex.selected = null;
+        hidePopup();
+        renderExplore();
+      } else {
+        showPopup(explainReject(item, want, clicked));
+      }
+    });
+
+    explorePopup.addEventListener("click", hidePopup);
+    document.getElementById("exploreClose").addEventListener("click", closeExplore);
+    document.getElementById("exploreReset").addEventListener("click", () => {
+      if (!ex) return;
+      ex.placed = [];
+      ex.selected = null;
+      hidePopup();
+      renderExplore();
+    });
+    projectorBtn.addEventListener("click", () => setProjector(!projectorMode));
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && projectorMode) setProjector(false);
+    });
+
+    populateTopicDropdown();
+    updateScoreBadge();
+    renderAll();
+  </script>
+</body>
+</html>
