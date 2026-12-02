@@ -150,6 +150,22 @@
       border-color: var(--primary-hover);
     }
 
+    .btn-danger {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #fee2e2;
+      border-color: #f87171;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
     .score-pill {
       background: #eff6ff;
       color: #1e40af;
@@ -204,6 +220,11 @@
     .topic-badge.practice {
       color: #047857;
       background: #ecfdf5;
+    }
+
+    .topic-badge.custom {
+      color: #7e22ce;
+      background: #f3e8ff;
     }
 
     .step-pills {
@@ -546,11 +567,11 @@
       align-self: center;
     }
 
-    /* Topic Overview Modal */
+    /* Modals (Topic Overview & Custom Topic Builder) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.5);
       display: none;
       align-items: center;
       justify-content: center;
@@ -565,12 +586,16 @@
     .modal-card {
       background: #ffffff;
       border-radius: 14px;
-      max-width: 720px;
+      max-width: 760px;
       width: 100%;
-      max-height: 85vh;
+      max-height: 88vh;
       overflow-y: auto;
       padding: 24px;
-      box-shadow: 0 20px 35px rgba(15, 23, 42, 0.2);
+      box-shadow: 0 20px 35px rgba(15, 23, 42, 0.22);
+    }
+
+    .modal-card.wide {
+      max-width: 980px;
     }
 
     .modal-header {
@@ -580,6 +605,7 @@
       border-bottom: 1px solid var(--border-light);
       padding-bottom: 12px;
       margin-bottom: 16px;
+      gap: 12px;
     }
 
     .modal-header h3 {
@@ -614,15 +640,29 @@
       border-left: 4px solid #10b981;
     }
 
+    .overview-row.custom-row {
+      border-left: 4px solid #9333ea;
+    }
+
     .overview-title {
       font-weight: 700;
       font-size: 0.96rem;
       color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .overview-sets {
       font-size: 0.82rem;
       color: var(--text-muted);
+    }
+
+    .overview-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .status-chip {
@@ -647,11 +687,392 @@
       background: #e2e8f0;
       color: #475569;
     }
+
+    /* Teacher Custom Topic Builder Styles */
+    .builder-stepper {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .builder-step-tab {
+      flex: 1;
+      min-width: 170px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .builder-step-tab:hover {
+      border-color: #93c5fd;
+    }
+
+    .builder-step-tab.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .builder-step-tab.completed {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #15803d;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+      color: #0f172a;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 0.93rem;
+      border: 1px solid var(--border-mid);
+      border-radius: 8px;
+      font-family: inherit;
+      color: var(--text-main);
+      background: #ffffff;
+    }
+
+    .form-input:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .builder-sets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .builder-sets-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .builder-set-box {
+      border-radius: 10px;
+      padding: 12px;
+      border: 2px solid;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .builder-set-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .template-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+    }
+
+    /* Colour Permutation Strip */
+    .perm-panel {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .perm-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .perm-header-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #0f172a;
+    }
+
+    .perm-header-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .perm-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 820px) {
+      .perm-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .perm-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .perm-card {
+      border: 2px solid var(--border-light);
+      border-radius: 9px;
+      padding: 6px;
+      background: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.14s ease;
+    }
+
+    .perm-card:hover {
+      border-color: #60a5fa;
+      background: #f1f5f9;
+    }
+
+    .perm-card.selected {
+      border-color: var(--primary);
+      background: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.2);
+    }
+
+    .perm-card svg {
+      max-width: 110px;
+    }
+
+    .perm-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .perm-card.selected .perm-badge {
+      color: var(--primary);
+    }
+
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    @media (max-width: 780px) {
+      .template-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .template-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .template-card {
+      border: 2px solid var(--border-light);
+      border-radius: 10px;
+      padding: 8px;
+      background: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .template-card:hover {
+      border-color: #60a5fa;
+      background: #f8fafc;
+    }
+
+    .template-card.selected {
+      border-color: var(--primary);
+      background: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.2);
+    }
+
+    .template-caption {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-main);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .regions-layout {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 760px) {
+      .regions-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .region-preview-sticky {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .regions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .region-card {
+      border: 1px solid var(--border-mid);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #ffffff;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .region-card.outside-card {
+      border-style: dashed;
+      background: #f8fafc;
+    }
+
+    .region-card-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #0f172a;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .region-dots {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .region-mini-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid;
+    }
+
+    .region-input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .region-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .region-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      border: 1px solid var(--border-mid);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .region-tag button {
+      border: none;
+      background: none;
+      color: #64748b;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 0.9rem;
+    }
+
+    .region-tag button:hover {
+      color: #b91c1c;
+    }
+
+    .builder-error {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: #7f1d1d;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .builder-error.visible {
+      display: block;
+    }
+
+    .builder-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-light);
+      gap: 10px;
+    }
+
     /* ===== Class projector mode ===== */
     body.projector .app-container { max-width: none; padding: 12px 18px 24px; }
     body.projector header { padding: 8px 16px; margin-bottom: 12px; }
     body.projector .brand p, body.projector .score-pill, body.projector #resetTopicBtn,
-    body.projector .legend-note, body.projector .grid-sub { display: none; }
+    body.projector #createTopicBtn, body.projector .legend-note, body.projector .grid-sub { display: none; }
     body.projector .brand h1 { font-size: 1.15rem; }
     body.projector .quiz-workspace { grid-template-columns: minmax(340px, 31%) 1fr; }
     body.projector .topic-title { font-size: 1.7rem; }
@@ -681,7 +1102,6 @@
       body.projector .venn-grid { flex: 1; min-height: 0; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px; }
       body.projector .option-card { min-height: 0; min-width: 0; }
       body.projector .venn-svg { width: 100%; height: 100%; flex: 1 1 0; min-height: 0; }
-      /* The feedback bar always reserves its space, so the diagrams never change size */
       body.projector .feedback-box { display: flex; visibility: hidden; flex: none; height: clamp(110px, 17vh, 170px); overflow-y: auto; margin-top: 10px; padding: 10px 14px; }
       body.projector .feedback-box.visible { visibility: visible; }
       body.projector .topic-title { font-size: clamp(1.2rem, 3vh, 1.7rem); }
@@ -712,6 +1132,94 @@
     .popup { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px); max-width: min(640px, 92vw); background: var(--error-bg); border: 2px solid var(--error-border); color: #7f1d1d; border-radius: 12px; padding: 14px 20px; font-size: 1.08rem; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25); opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 70; cursor: pointer; }
     .popup.show { opacity: 1; pointer-events: auto; transform: translateX(-50%); }
     @media (max-width: 900px) { .explore { grid-template-columns: 1fr; overflow-y: auto; } .explore-svg { width: 100%; } }
+
+    /* ===== Shareable quizzes ===== */
+    .quiz-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
+      border-radius: 12px; padding: 10px 16px; margin-bottom: 16px; font-size: 0.93rem;
+    }
+    .quiz-banner[hidden] { display: none; }
+    .quiz-banner strong { font-size: 1rem; }
+    body.quiz-mode #createTopicBtn, body.quiz-mode #overviewAddBtn, body.quiz-mode #buildQuizBtn, body.quiz-mode #copyTopicBtn,
+    body.projector #buildQuizBtn, body.projector #copyTopicBtn { display: none; }
+
+    .quiz-lead { margin: 0 0 14px; color: var(--text-muted); font-size: 0.92rem; }
+    .quiz-list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+    .quiz-list-head .form-label { margin: 0; }
+    .quiz-list-tools { display: flex; align-items: center; gap: 8px; }
+    .quiz-count { font-size: 0.85rem; font-weight: 700; color: var(--primary); }
+    .quiz-topic-list { border: 1px solid var(--border-light); border-radius: 10px; max-height: 300px; overflow-y: auto; background: var(--bg-subtle); }
+    .quiz-group-label { position: sticky; top: 0; background: #eef2f7; padding: 6px 12px; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); border-bottom: 1px solid var(--border-light); }
+    .quiz-empty { padding: 12px; font-size: 0.88rem; color: var(--text-muted); }
+    .quiz-topic-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--border-light); cursor: pointer; }
+    .quiz-topic-row:last-child { border-bottom: none; }
+    .quiz-topic-row:hover { background: #eff6ff; }
+    .quiz-topic-row input { width: 18px; height: 18px; flex: none; accent-color: var(--primary); }
+    .qt-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .qt-title { font-weight: 600; font-size: 0.93rem; }
+    .qt-sets { font-size: 0.8rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .quiz-actions { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .quiz-result { margin-top: 16px; padding: 14px; border: 1px solid var(--success-border); background: var(--success-bg); border-radius: 10px; }
+    .quiz-result h4, .quiz-saved h4 { margin: 0 0 8px; font-size: 1rem; }
+    .quiz-link-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .quiz-link-row input { flex: 1; min-width: 200px; font-size: 0.82rem; }
+    .quiz-note { margin: 8px 0 0; font-size: 0.82rem; color: var(--text-muted); }
+    .quiz-note.warn { color: #92400e; }
+    .quiz-saved { margin-top: 22px; border-top: 1px solid var(--border-light); padding-top: 16px; }
+    .quiz-saved-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--border-light); border-radius: 10px; background: var(--bg-subtle); margin-bottom: 8px; }
+    .quiz-saved-row .qs-title { font-weight: 700; }
+    .quiz-saved-row .qs-meta { font-size: 0.8rem; color: var(--text-muted); }
+    .quiz-saved-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .quiz-toast {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.9rem;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 100; max-width: 90vw; text-align: center;
+    }
+    .quiz-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ===== Printable worksheet ===== */
+    #worksheetRoot { display: none; }
+    .ws-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-bottom: 12px; }
+    .ws-tools label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; cursor: pointer; }
+    .ws-tools input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--primary); }
+    .ws-preview { background: #e2e8f0; border-radius: 10px; padding: 14px; max-height: 58vh; overflow: auto; }
+    .ws-sheet { width: 186mm; max-width: none; margin: 0 auto; background: #fff; color: #0f172a; padding: 10mm; box-shadow: 0 2px 8px rgba(15,23,42,0.18);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.35;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .ws-head { border-bottom: 0.6mm solid #0f172a; padding-bottom: 3mm; margin-bottom: 5mm; }
+    .ws-head h1 { margin: 0 0 2.5mm; font-size: 17pt; }
+    .ws-meta { display: flex; gap: 8mm; font-size: 10.5pt; margin-bottom: 2.5mm; }
+    .ws-meta span { display: inline-flex; align-items: baseline; gap: 2mm; white-space: nowrap; }
+    .ws-line { display: inline-block; width: 52mm; border-bottom: 0.3mm solid #0f172a; height: 1em; }
+    .ws-line.short { width: 28mm; }
+    .ws-line.tiny { width: 11mm; }
+    .ws-instr { margin: 0; font-size: 9.5pt; color: #334155; }
+    .ws-topic { break-inside: avoid; page-break-inside: avoid; margin-bottom: 6mm; padding-bottom: 5mm; border-bottom: 0.25mm dashed #94a3b8; }
+    .ws-topic:last-of-type { border-bottom: none; }
+    .ws-topic h2 { margin: 0 0 3mm; font-size: 12.5pt; display: flex; align-items: center; gap: 2.5mm; }
+    .ws-num { display: inline-flex; align-items: center; justify-content: center; min-width: 7mm; height: 7mm; border-radius: 50%; background: #0f172a; color: #fff; font-size: 10pt; }
+    .ws-body { display: grid; grid-template-columns: 50mm 1fr; gap: 5mm; align-items: start; }
+    .ws-sets { display: flex; flex-direction: column; gap: 2mm; }
+    .ws-set { display: flex; align-items: flex-start; gap: 2mm; border-left: 1.4mm solid #64748b; border-radius: 1.5mm; padding: 1.6mm 2mm; }
+    .ws-swatch { width: 9mm; height: 3mm; flex: none; margin-top: 1.1mm; }
+    .ws-set-name { font-weight: 700; font-size: 10pt; }
+    .ws-set-hint { font-size: 8pt; color: #475569; }
+    .ws-options { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+    .ws-opt { position: relative; border: 0.35mm solid #475569; border-radius: 2mm; padding: 1.5mm; background: #fff; }
+    .ws-opt svg { display: block; width: 100%; height: auto; }
+    .ws-letter { position: absolute; top: 1.2mm; left: 1.2mm; width: 6mm; height: 6mm; border-radius: 50%; border: 0.35mm solid #0f172a; background: #fff; font-weight: 700; font-size: 10pt; display: flex; align-items: center; justify-content: center; z-index: 1; }
+    .ws-key { break-before: page; page-break-before: always; }
+    .ws-key h2 { margin: 0 0 4mm; font-size: 14pt; }
+    .ws-key-row { margin-bottom: 3mm; font-size: 10pt; break-inside: avoid; }
+    .ws-key-why { font-size: 8.5pt; color: #475569; }
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      body.printing-worksheet { background: #fff; }
+      body.printing-worksheet > *:not(#worksheetRoot) { display: none !important; }
+      body.printing-worksheet #worksheetRoot { display: block; }
+      #worksheetRoot .ws-sheet { box-shadow: none; padding: 0; width: auto; margin: 0; }
+    }
   </style>
 </head>
 <body>
@@ -722,13 +1230,24 @@
         <p>Build each four-set Venn diagram step by step using colour-matched sets.</p>
       </div>
       <div class="header-controls">
-        <span class="score-pill" id="scoreBadge" title="First-try accuracy on the mathematical topics">Maths Score: 0 / 45</span>
+        <span class="score-pill" id="scoreBadge" title="First-try accuracy on the built-in mathematical topics">Maths Score: 0 / 45</span>
         <select class="topic-select" id="topicSelect" aria-label="Choose a topic"></select>
+        <button class="btn btn-primary" id="createTopicBtn" type="button">+ Add Custom Topic</button>
+        <button class="btn" id="copyTopicBtn" type="button" title="Make an editable copy of the topic you are viewing and save it as a new custom topic">Copy &amp; Edit Topic</button>
+        <button class="btn" id="buildQuizBtn" type="button" title="Pick topics and create a link you can share">Build a Shareable Quiz</button>
         <button class="btn" id="projectorBtn" type="button" title="Full-screen view for the whole class">Class Projector Mode</button>
         <button class="btn" id="overviewBtn" type="button">All Topics</button>
         <button class="btn" id="resetTopicBtn" type="button">Restart Topic</button>
       </div>
     </header>
+
+    <div class="quiz-banner" id="quizBanner" hidden>
+      <span><strong id="quizBannerTitle"></strong> <span id="quizBannerMeta"></span></span>
+      <span style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-sm" id="printQuizBtn" type="button">Print worksheet</button>
+        <button class="btn btn-sm" id="exitQuizBtn" type="button">Exit quiz and see all topics</button>
+      </span>
+    </div>
 
     <main class="quiz-workspace">
       <!-- Left Side: Colour-Coded Set Descriptions -->
@@ -799,13 +1318,154 @@
     <div class="modal-card">
       <div class="modal-header">
         <h3 id="modalHeading">All Topics &amp; Progress</h3>
-        <button class="btn" id="closeModalBtn" type="button">Close</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary" id="overviewAddBtn" type="button">+ Add Custom Topic</button>
+          <button class="btn" id="closeModalBtn" type="button">Close</button>
+        </div>
       </div>
       <div class="topic-overview-grid" id="overviewList"></div>
     </div>
   </div>
 
+  <!-- Teacher Custom Topic Builder Modal -->
+  <div class="modal-backdrop" id="builderModal" role="dialog" aria-modal="true" aria-labelledby="builderHeading">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3 id="builderHeading">Add Custom Venn Diagram Topic</h3>
+        <button class="btn" id="closeBuilderBtn" type="button">Close</button>
+      </div>
+
+      <div class="builder-stepper">
+        <div class="builder-step-tab active" id="bTab-0" role="button" tabindex="0">1. Name Topic &amp; 4 Sets</div>
+        <div class="builder-step-tab" id="bTab-1" role="button" tabindex="0">2. Choose Diagram &amp; Colours</div>
+        <div class="builder-step-tab" id="bTab-2" role="button" tabindex="0">3. Populate Regions</div>
+      </div>
+
+      <!-- Builder Step 1: Topic Title & Four Sets -->
+      <div id="builderPane-0">
+        <div class="form-group">
+          <label class="form-label" for="bTopicTitle">Topic Title</label>
+          <input class="form-input" id="bTopicTitle" type="text" placeholder="e.g. NZ Native Birds, Musical Instruments, Foods & Fruits" />
+        </div>
+        <p style="margin:0 0 10px;font-size:0.88rem;color:var(--text-muted);">
+          <strong>Set 1 (Blue)</strong> must be the overarching universal set that contains Sets 2, 3, and 4 (plus additional members outside them).
+        </p>
+        <div class="builder-sets-grid" id="builderSetsInputs"></div>
+      </div>
+
+      <!-- Builder Step 2: Select Correct Diagram from Gallery + Colour Permutation -->
+      <div id="builderPane-1" style="display:none;">
+        <p style="margin:0 0 10px;font-size:0.9rem;color:var(--text-muted);">
+          First pick the <strong>diagram structure</strong> that fits your four sets inside <strong id="bOuterName">Set 1</strong>, then choose the <strong>colour assignment</strong> so each circle matches the right set.
+        </p>
+        <div class="template-legend" id="bTemplateLegend"></div>
+
+        <!-- Permutation selector for the currently chosen diagram type -->
+        <div class="perm-panel" id="bPermPanel">
+          <div class="perm-header">
+            <span class="perm-header-title" id="bPermTitle">Colour Arrangement for Selected Diagram</span>
+            <span class="perm-header-sub">Click a colour arrangement below so Green, Orange, and Magenta match Sets 2, 3, and 4</span>
+          </div>
+          <div class="perm-grid" id="bPermGrid"></div>
+        </div>
+
+        <div class="template-grid" id="bTemplateGrid"></div>
+      </div>
+
+      <!-- Builder Step 3: Populate Regions with Examples & Non-Examples -->
+      <div id="builderPane-2" style="display:none;">
+        <p style="margin:0 0 12px;font-size:0.9rem;color:var(--text-muted);">
+          Add examples to each region of your diagram (used when exploring and sorting in <strong>Class Projector Mode</strong>), as well as non-examples that belong outside <strong id="bOuterName2">Set 1</strong>.
+        </p>
+        <div class="regions-layout">
+          <div class="region-preview-sticky">
+            <div id="bRegionPreviewSvg"></div>
+            <div id="bRegionPreviewLegend" style="display:flex;flex-direction:column;gap:5px;font-size:0.82rem;"></div>
+          </div>
+          <div class="regions-list" id="bRegionsList"></div>
+        </div>
+      </div>
+
+      <div class="builder-error" id="builderError"></div>
+
+      <div class="builder-footer">
+        <button class="btn" id="builderBackBtn" type="button" style="visibility:hidden;">← Back</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary" id="builderNextBtn" type="button">Next: Choose Diagram →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Build a Shareable Quiz Modal -->
+  <div class="modal-backdrop" id="quizModal" role="dialog" aria-modal="true" aria-labelledby="quizModalHeading">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3 id="quizModalHeading">Build a Shareable Quiz</h3>
+        <button class="btn" id="closeQuizBtn" type="button">Close</button>
+      </div>
+      <p class="quiz-lead">Choose any built-in topics and your own custom topics. Your quiz is saved on this device and gets a link that anyone can open to play it. Custom topics are packed inside the link, so players don&rsquo;t need your device.</p>
+      <div class="form-group">
+        <label class="form-label" for="qTitle">Quiz title</label>
+        <input class="form-input" id="qTitle" type="text" maxlength="80" placeholder="e.g. Year 9 shapes revision" />
+      </div>
+      <div class="quiz-list-head">
+        <span class="form-label" id="qListLabel">Topics to include</span>
+        <div class="quiz-list-tools">
+          <span class="quiz-count" id="qCount" aria-live="polite"></span>
+          <button class="btn btn-sm" id="qAllBtn" type="button">Select all</button>
+          <button class="btn btn-sm" id="qNoneBtn" type="button">Clear</button>
+        </div>
+      </div>
+      <div class="quiz-topic-list" id="qTopicList" role="group" aria-labelledby="qListLabel"></div>
+      <div class="builder-error" id="qError"></div>
+      <div class="quiz-actions">
+        <button class="btn btn-primary" id="qSaveBtn" type="button">Save quiz and create link</button>
+      </div>
+      <div class="quiz-result" id="qResult" hidden>
+        <h4 id="qResultTitle">Your quiz link</h4>
+        <div class="quiz-link-row">
+          <input class="form-input" id="qLinkInput" type="text" readonly aria-label="Shareable quiz link" />
+          <button class="btn btn-primary" id="qCopyBtn" type="button">Copy link</button>
+          <button class="btn" id="qPlayBtn" type="button">Play it now</button>
+          <button class="btn" id="qPrintBtn" type="button">Print worksheet</button>
+        </div>
+        <p class="quiz-note" id="qLinkNote"></p>
+      </div>
+      <div class="quiz-saved">
+        <h4>My saved quizzes</h4>
+        <div id="qSavedList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz-toast" id="quizToast" role="status" aria-live="polite"></div>
+
+  <!-- Printable Worksheet Modal -->
+  <div class="modal-backdrop" id="worksheetModal" role="dialog" aria-modal="true" aria-labelledby="worksheetHeading">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3 id="worksheetHeading">Print Worksheet</h3>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary" id="wsPrintBtn" type="button">Print</button>
+          <button class="btn" id="wsCloseBtn" type="button">Close</button>
+        </div>
+      </div>
+      <p class="quiz-lead">One question per topic: the four sets are listed and students circle the diagram that shows them all. Use Print, then choose &ldquo;Save as PDF&rdquo; if you want a file instead of paper.</p>
+      <div class="ws-tools">
+        <label><input type="checkbox" id="wsOptName" checked /> Name, date and score lines</label>
+        <label><input type="checkbox" id="wsOptBw" /> Black-and-white friendly line styles</label>
+        <label><input type="checkbox" id="wsOptKey" /> Answer key on the last page</label>
+        <button class="btn btn-sm" id="wsShuffleBtn" type="button">Shuffle answer positions</button>
+      </div>
+      <div class="ws-preview" id="wsPreview"></div>
+    </div>
+  </div>
+  <div id="worksheetRoot" aria-hidden="true"></div>
+
   <script>
+    const CUSTOM_STORAGE_KEY = "venn_quiz_custom_topics_v1";
+
     /**
      * Colour-blind safe set palette matching CSS custom properties.
      * Index 0 = Set 1 (Deep Blue)
@@ -820,44 +1480,98 @@
       { stroke: "#CC79A7", fill: "rgba(204, 121, 167, 0.12)" }
     ];
 
+    // All 6 permutations of the three inner sets [1, 2, 3] (Set 0 stays the outer superset)
+    const INNER_PERMUTATIONS = [
+      [1, 2, 3],
+      [1, 3, 2],
+      [2, 1, 3],
+      [2, 3, 1],
+      [3, 1, 2],
+      [3, 2, 1]
+    ];
+
     /**
-     * SVG Circle Library (ViewBox: 0 0 240 170)
-     *
-     * Design Rules Enforced Across Every Single Step & Option:
-     * 1. Pure circles only (<circle cx cy r>) — never ellipses or rectangles.
-     * 2. Geometric symmetry ignoring colour: circles at the same hierarchical level
-     *    always share the exact same radius (r).
-     * 3. Whenever one disjoint subset and two overlapping subsets sit inside an outer
-     *    superset (or at the top level), all three have identical radii and their centres
-     *    form an exact horizontal isosceles triangle (the overlapping pair stacked vertically
-     *    with a clean overlap, and the disjoint circle centred vertically opposite them).
-     * 4. Every circle pair either clearly overlaps (chord depth >= 14px) or has a clear
-     *    separation gap (>= 10px).
+     * Apply a permutation p = [p1, p2, p3] to a 4-set shape array.
+     * The circle originally assigned to role 1 gets set p1, role 2 gets p2, role 3 gets p3.
      */
+    function applyInnerPermutation(shapes, perm) {
+      const roleToSet = [0, perm[0], perm[1], perm[2]];
+      return shapes.map(s => ({
+        set: roleToSet[s.set],
+        cx: s.cx,
+        cy: s.cy,
+        r: s.r
+      }));
+    }
+
+    /**
+     * Canonical signature of a shape layout so duplicate colour permutations of symmetric
+     * diagrams (like 3 disjoint equal circles) are automatically deduplicated.
+     */
+    function geometrySignature(shapes) {
+      return [...shapes]
+        .sort((a, b) => a.set - b.set)
+        .map(s => `${s.set}:${s.cx},${s.cy},${s.r}`)
+        .join("|");
+    }
+
+    /**
+     * Given any 4-set geometry (with sets 0, 1, 2, 3), inspect the geometric relationship
+     * between circles 0 & 1 (for Step 1) and circles 0, 1 & 2 (for Step 2) and return the
+     * exact canonical 2-set and 3-set diagrams plus explanations.
+     */
+    function deriveProgressiveSteps(shapes4, names) {
+      const c1 = shapes4.find(s => s.set === 1);
+      const c2 = shapes4.find(s => s.set === 2);
+
+      // Step 1: Set 2 is always a strict subset of Set 1
+      const step1Shapes = D2_B_IN_A;
+      const step1Explain = `Every member of ${names[1]} belongs to ${names[0]}, while other members of ${names[0]} are not in ${names[1]}.`;
+
+      // Step 2: Relationship between Set 2 (c1) and Set 3 (c2) inside Set 1 (c0)
+      const dist12 = Math.hypot(c1.cx - c2.cx, c1.cy - c2.cy);
+      let step2Shapes;
+      let step2Explain;
+
+      if (dist12 + c2.r <= c1.r + 0.5) {
+        // C is strictly inside B (A ⊃ B ⊃ C)
+        step2Shapes = D3_CONCENTRIC_C_IN_B_IN_A;
+        step2Explain = `Every member of ${names[2]} also belongs to ${names[1]}, so ${names[2]} sits completely inside ${names[1]} (inside ${names[0]}).`;
+      } else if (dist12 + c1.r <= c2.r + 0.5) {
+        // B is strictly inside C (A ⊃ C ⊃ B)
+        step2Shapes = D3_CONCENTRIC_B_IN_C_IN_A;
+        step2Explain = `Every member of ${names[1]} also belongs to ${names[2]}, so ${names[2]} surrounds ${names[1]} inside ${names[0]}.`;
+      } else if (dist12 >= c1.r + c2.r - 0.5) {
+        // B and C are disjoint inside A
+        step2Shapes = D3_B_C_DISJOINT_IN_A;
+        step2Explain = `${names[1]} and ${names[2]} are both inside ${names[0]} and have no members in common.`;
+      } else {
+        // B and C overlap partially inside A
+        step2Shapes = D3_B_C_OVERLAP_IN_A;
+        step2Explain = `${names[1]} and ${names[2]} both sit inside ${names[0]} and share some members in common.`;
+      }
+
+      return { step1Shapes, step1Explain, step2Shapes, step2Explain };
+    }
 
     // =========================================================================
     // 2-SET GEOMETRIES (Step 1)
     // =========================================================================
-
-    // B is a strict subset of A (Concentric circles)
     const D2_B_IN_A = [
       { set: 0, cx: 120, cy: 85, r: 66 },
       { set: 1, cx: 120, cy: 85, r: 36 }
     ];
 
-    // A is a strict subset of B (Reversed concentric circles)
     const D2_A_IN_B = [
       { set: 1, cx: 120, cy: 85, r: 66 },
       { set: 0, cx: 120, cy: 85, r: 36 }
     ];
 
-    // A and B overlap partially (Equal circles, symmetric bilateral overlap: 30px overlap)
     const D2_OVERLAP = [
       { set: 0, cx: 92,  cy: 85, r: 43 },
       { set: 1, cx: 148, cy: 85, r: 43 }
     ];
 
-    // A and B are completely disjoint (Equal circles, symmetric horizontal gap: 16px gap)
     const D2_DISJOINT = [
       { set: 0, cx: 71,  cy: 85, r: 41 },
       { set: 1, cx: 169, cy: 85, r: 41 }
@@ -866,43 +1580,42 @@
     // =========================================================================
     // 3-SET GEOMETRIES (Step 2)
     // =========================================================================
-
-    // 3 concentric circles: C ⊂ B ⊂ A
     const D3_CONCENTRIC_C_IN_B_IN_A = [
       { set: 0, cx: 120, cy: 85, r: 72 },
       { set: 1, cx: 120, cy: 85, r: 48 },
       { set: 2, cx: 120, cy: 85, r: 24 }
     ];
 
-    // B and C are disjoint equal circles inside A (Symmetric horizontal)
+    const D3_CONCENTRIC_B_IN_C_IN_A = [
+      { set: 0, cx: 120, cy: 85, r: 72 },
+      { set: 2, cx: 120, cy: 85, r: 48 },
+      { set: 1, cx: 120, cy: 85, r: 24 }
+    ];
+
     const D3_B_C_DISJOINT_IN_A = [
       { set: 0, cx: 120, cy: 85, r: 72 },
       { set: 1, cx: 86,  cy: 85, r: 27 },
       { set: 2, cx: 154, cy: 85, r: 27 }
     ];
 
-    // B and C are equal overlapping circles inside A (Symmetric horizontal, 18px overlap)
     const D3_B_C_OVERLAP_IN_A = [
       { set: 0, cx: 120, cy: 85, r: 72 },
       { set: 1, cx: 99,  cy: 85, r: 30 },
       { set: 2, cx: 141, cy: 85, r: 30 }
     ];
 
-    // Three mutually overlapping equal circles (Equilateral triangle arrangement)
     const D3_THREE_WAY_OVERLAP = [
       { set: 0, cx: 120, cy: 64,  r: 36 },
       { set: 1, cx: 98,  cy: 102, r: 36 },
       { set: 2, cx: 142, cy: 102, r: 36 }
     ];
 
-    // Three disjoint equal circles (Equilateral triangle arrangement)
     const D3_THREE_DISJOINT = [
       { set: 0, cx: 120, cy: 48,  r: 28 },
       { set: 1, cx: 82,  cy: 112, r: 28 },
       { set: 2, cx: 158, cy: 112, r: 28 }
     ];
 
-    // One disjoint circle on left + two overlapping circles stacked vertically on right (all 3 equal r=27, isosceles triangle)
     const D3_ISOSCELES_A_DISJOINT_BC_OVERLAP = [
       { set: 0, cx: 74,  cy: 85,  r: 27 },
       { set: 1, cx: 154, cy: 65,  r: 27 },
@@ -912,8 +1625,6 @@
     // =========================================================================
     // 4-SET GEOMETRIES (Step 3)
     // =========================================================================
-
-    // 4 concentric circles: D ⊂ C ⊂ B ⊂ A
     const D4_CONCENTRIC_4 = [
       { set: 0, cx: 120, cy: 85, r: 74 },
       { set: 1, cx: 120, cy: 85, r: 56 },
@@ -921,7 +1632,6 @@
       { set: 3, cx: 120, cy: 85, r: 20 }
     ];
 
-    // Inside A: B is concentric (r=56); inside B, C and D are equal overlapping circles (r=25)
     const D4_IN_A_B_CONTAINS_CD_OVERLAP = [
       { set: 0, cx: 120, cy: 85, r: 74 },
       { set: 1, cx: 120, cy: 85, r: 56 },
@@ -929,7 +1639,6 @@
       { set: 3, cx: 138, cy: 85, r: 25 }
     ];
 
-    // Inside A: B is concentric (r=56); inside B, C and D are equal disjoint circles (r=22)
     const D4_IN_A_B_CONTAINS_CD_DISJOINT = [
       { set: 0, cx: 120, cy: 85, r: 74 },
       { set: 1, cx: 120, cy: 85, r: 56 },
@@ -937,7 +1646,6 @@
       { set: 3, cx: 148, cy: 85, r: 22 }
     ];
 
-    // Inside A: B and C are equal overlapping circles; D is concentric inside C (disjoint from B)
     const D4_IN_A_BC_OVERLAP_D_IN_C = [
       { set: 0, cx: 120, cy: 85, r: 74 },
       { set: 1, cx: 95,  cy: 85, r: 34 },
@@ -945,7 +1653,6 @@
       { set: 3, cx: 158, cy: 85, r: 14 }
     ];
 
-    // Inside A: B and C are equal overlapping circles; D is concentric inside B (disjoint from C)
     const D4_IN_A_BC_OVERLAP_D_IN_B = [
       { set: 0, cx: 120, cy: 85, r: 74 },
       { set: 1, cx: 95,  cy: 85, r: 34 },
@@ -953,7 +1660,6 @@
       { set: 3, cx: 82,  cy: 85, r: 14 }
     ];
 
-    // Inside A: B and C are equal overlapping circles; D sits strictly inside B ∩ C
     const D4_IN_A_BC_OVERLAP_D_IN_BOTH = [
       { set: 0, cx: 120, cy: 85, r: 74 },
       { set: 1, cx: 101, cy: 85, r: 36 },
@@ -961,7 +1667,6 @@
       { set: 3, cx: 120, cy: 85, r: 12 }
     ];
 
-    // Inside A: B and C are equal disjoint circles; D is concentric inside C
     const D4_IN_A_BC_DISJOINT_D_IN_C = [
       { set: 0, cx: 120, cy: 85, r: 74 },
       { set: 1, cx: 83,  cy: 85, r: 29 },
@@ -969,7 +1674,6 @@
       { set: 3, cx: 157, cy: 85, r: 14 }
     ];
 
-    // Inside A: B and C are equal disjoint circles; D is concentric inside B
     const D4_IN_A_BC_DISJOINT_D_IN_B = [
       { set: 0, cx: 120, cy: 85, r: 74 },
       { set: 1, cx: 83,  cy: 85, r: 29 },
@@ -977,7 +1681,6 @@
       { set: 3, cx: 83,  cy: 85, r: 14 }
     ];
 
-    // Inside A: B and D are equal disjoint circles; C is concentric inside B (so C ⊂ B, D disjoint from B)
     const D4_IN_A_BD_DISJOINT_C_IN_B = [
       { set: 0, cx: 120, cy: 85, r: 74 },
       { set: 1, cx: 83,  cy: 85, r: 29 },
@@ -985,7 +1688,6 @@
       { set: 3, cx: 157, cy: 85, r: 29 }
     ];
 
-    // Inside A: B and C are equal disjoint circles; D bridges B and C equally
     const D4_IN_A_BC_DISJOINT_D_BRIDGES_BC = [
       { set: 0, cx: 120, cy: 85, r: 74 },
       { set: 1, cx: 82,  cy: 85, r: 27 },
@@ -993,7 +1695,6 @@
       { set: 3, cx: 120, cy: 85, r: 22 }
     ];
 
-    // Inside A: Three equal circles (B, C, D) in an equilateral triangle, all mutually overlapping
     const D4_IN_A_BCD_EQUILATERAL_OVERLAP = [
       { set: 0, cx: 120, cy: 85,  r: 74 },
       { set: 1, cx: 120, cy: 66,  r: 28 },
@@ -1001,7 +1702,6 @@
       { set: 3, cx: 137, cy: 96,  r: 28 }
     ];
 
-    // Inside A: Three equal disjoint circles (B, C, D) in an equilateral triangle
     const D4_IN_A_BCD_EQUILATERAL_DISJOINT = [
       { set: 0, cx: 120, cy: 85,  r: 74 },
       { set: 1, cx: 120, cy: 55,  r: 22 },
@@ -1009,8 +1709,6 @@
       { set: 3, cx: 148, cy: 103, r: 22 }
     ];
 
-    // Inside A: B is disjoint on the left; C and D overlap vertically on the right.
-    // B, C, D all have identical radius (r=25) and their centres form an exact isosceles triangle!
     const D4_IN_A_B_DISJOINT_CD_OVERLAP_ISOSCELES = [
       { set: 0, cx: 120, cy: 85,  r: 74 },
       { set: 1, cx: 82,  cy: 85,  r: 25 },
@@ -1018,8 +1716,6 @@
       { set: 3, cx: 150, cy: 103, r: 25 }
     ];
 
-    // Inside A: D is disjoint on the right; B and C overlap vertically on the left.
-    // B, C, D all have identical radius (r=25) and their centres form an exact isosceles triangle!
     const D4_IN_A_D_DISJOINT_BC_OVERLAP_ISOSCELES = [
       { set: 0, cx: 120, cy: 85,  r: 74 },
       { set: 1, cx: 90,  cy: 67,  r: 25 },
@@ -1027,7 +1723,6 @@
       { set: 3, cx: 158, cy: 85,  r: 25 }
     ];
 
-    // Inside A: Linear chain of three equal circles (B left, C middle overlapping B & D, D right)
     const D4_IN_A_BCD_LINEAR_CHAIN = [
       { set: 0, cx: 120, cy: 85, r: 74 },
       { set: 1, cx: 82,  cy: 85, r: 23 },
@@ -1035,7 +1730,6 @@
       { set: 3, cx: 158, cy: 85, r: 23 }
     ];
 
-    // Inside A: Linear chain where B is in the middle overlapping D (left) and C (right)
     const D4_IN_A_DBC_LINEAR_CHAIN = [
       { set: 0, cx: 120, cy: 85, r: 74 },
       { set: 3, cx: 82,  cy: 85, r: 23 },
@@ -1043,7 +1737,6 @@
       { set: 2, cx: 158, cy: 85, r: 23 }
     ];
 
-    // Inside A: C is inside B (concentric), and D overlaps both B and C while extending outside B
     const D4_IN_A_C_IN_B_D_OVERLAPS_BOTH = [
       { set: 0, cx: 120, cy: 85, r: 74 },
       { set: 1, cx: 102, cy: 85, r: 44 },
@@ -1051,12 +1744,6 @@
       { set: 3, cx: 138, cy: 85, r: 30 }
     ];
 
-    // =========================================================================
-    // ADDITIONAL 4-SET GEOMETRIES
-    // =========================================================================
-
-    // Inside A: C is the larger middle circle; B and D are equal circles that overlap each other
-    // only inside C, while each pokes out of C on opposite sides
     const D4_IN_A_C_MIDDLE_BD_OVERLAP_INSIDE = [
       { set: 0, cx: 120, cy: 85, r: 74 },
       { set: 2, cx: 120, cy: 85, r: 40 },
@@ -1064,7 +1751,6 @@
       { set: 3, cx: 143, cy: 85, r: 30 }
     ];
 
-    // Concentric: A ⊃ D ⊃ B ⊃ C
     const D4_CONCENTRIC_A_D_B_C = [
       { set: 0, cx: 120, cy: 85, r: 74 },
       { set: 3, cx: 120, cy: 85, r: 56 },
@@ -1072,7 +1758,6 @@
       { set: 2, cx: 120, cy: 85, r: 20 }
     ];
 
-    // Concentric: A ⊃ B ⊃ D ⊃ C
     const D4_CONCENTRIC_A_B_D_C = [
       { set: 0, cx: 120, cy: 85, r: 74 },
       { set: 1, cx: 120, cy: 85, r: 56 },
@@ -1080,7 +1765,6 @@
       { set: 2, cx: 120, cy: 85, r: 20 }
     ];
 
-    // Inside A: B is disjoint on the left; C sits inside D on the right
     const D4_IN_A_B_DISJOINT_C_IN_D = [
       { set: 0, cx: 120, cy: 85, r: 74 },
       { set: 1, cx: 82,  cy: 85, r: 29 },
@@ -1088,7 +1772,6 @@
       { set: 2, cx: 157, cy: 85, r: 14 }
     ];
 
-    // Inside A: C is inside B; D overlaps B but is completely separate from C
     const D4_IN_A_C_IN_B_D_OVERLAPS_B_ONLY = [
       { set: 0, cx: 120, cy: 85, r: 74 },
       { set: 1, cx: 96,  cy: 85, r: 44 },
@@ -1096,16 +1779,186 @@
       { set: 3, cx: 150, cy: 85, r: 30 }
     ];
 
+    /**
+     * Distinct structural diagram types (up to permutation of the 3 inner circles).
+     * Each entry defines the base role geometry (role 1, role 2, role 3 inside outer Set 0).
+     * When permuted by perm = [p1, p2, p3], role 1 -> names[p1], role 2 -> names[p2], role 3 -> names[p3].
+     */
+    const DIAGRAM_ARCHETYPES = [
+      {
+        id: "THREE_DISJOINT",
+        title: "Three separate subsets",
+        shapes: D4_IN_A_BCD_EQUILATERAL_DISJOINT,
+        describe: (names, [r1, r2, r3]) => `${names[r1]}, ${names[r2]}, and ${names[r3]} are three separate subsets inside ${names[0]}`,
+        explain: (names, [r1, r2, r3]) => `${names[r3]} is also inside ${names[0]} and shares no members with ${names[r1]} or ${names[r2]}.`
+      },
+      {
+        id: "THREE_MUTUAL_OVERLAP",
+        title: "Three mutually overlapping subsets",
+        shapes: D4_IN_A_BCD_EQUILATERAL_OVERLAP,
+        describe: (names, [r1, r2, r3]) => `${names[r1]}, ${names[r2]}, and ${names[r3]} all overlap one another inside ${names[0]}`,
+        explain: (names, [r1, r2, r3]) => `${names[r3]} overlaps with both ${names[r1]} and ${names[r2]} (including a central three-way overlap) inside ${names[0]}.`
+      },
+      {
+        id: "NESTED_CHAIN",
+        title: "Concentric nested chain (4 levels)",
+        shapes: D4_CONCENTRIC_4,
+        describe: (names, [r1, r2, r3]) => `Nested: ${names[r3]} inside ${names[r2]}, inside ${names[r1]}, inside ${names[0]}`,
+        explain: (names, [r1, r2, r3]) => `The sets nest one inside another: ${names[0]} ⊃ ${names[r1]} ⊃ ${names[r2]} ⊃ ${names[r3]}.`
+      },
+      {
+        id: "ONE_CONTAINS_TWO_DISJOINT",
+        title: "One subset contains two separate subsets",
+        shapes: D4_IN_A_B_CONTAINS_CD_DISJOINT,
+        describe: (names, [r1, r2, r3]) => `${names[r2]} and ${names[r3]} sit separately inside ${names[r1]} (inside ${names[0]})`,
+        explain: (names, [r1, r2, r3]) => `Both ${names[r2]} and ${names[r3]} are subsets of ${names[r1]}, with no members in common.`
+      },
+      {
+        id: "ONE_CONTAINS_TWO_OVERLAP",
+        title: "One subset contains two overlapping subsets",
+        shapes: D4_IN_A_B_CONTAINS_CD_OVERLAP,
+        describe: (names, [r1, r2, r3]) => `${names[r2]} and ${names[r3]} overlap inside ${names[r1]} (inside ${names[0]})`,
+        explain: (names, [r1, r2, r3]) => `Both ${names[r2]} and ${names[r3]} sit inside ${names[r1]} and share some members.`
+      },
+      {
+        id: "TWO_DISJOINT_ONE_NESTED",
+        title: "Two separate subsets, one containing a sub-subset",
+        shapes: D4_IN_A_BC_DISJOINT_D_IN_C,
+        describe: (names, [r1, r2, r3]) => `${names[r1]} and ${names[r2]} are separate; ${names[r3]} sits inside ${names[r2]}`,
+        explain: (names, [r1, r2, r3]) => `${names[r3]} is completely inside ${names[r2]}, while ${names[r1]} sits separately inside ${names[0]}.`
+      },
+      {
+        id: "ONE_BRIDGES_TWO_DISJOINT",
+        title: "Two separate subsets bridged by a third",
+        shapes: D4_IN_A_BC_DISJOINT_D_BRIDGES_BC,
+        describe: (names, [r1, r2, r3]) => `${names[r1]} and ${names[r2]} are separate; ${names[r3]} overlaps both`,
+        explain: (names, [r1, r2, r3]) => `${names[r3]} overlaps with ${names[r1]} and with ${names[r2]}, while ${names[r1]} and ${names[r2]} stay separate.`
+      },
+      {
+        id: "ONE_DISJOINT_TWO_OVERLAP",
+        title: "One separate subset + two overlapping subsets",
+        shapes: D4_IN_A_B_DISJOINT_CD_OVERLAP_ISOSCELES,
+        describe: (names, [r1, r2, r3]) => `${names[r1]} is separate; ${names[r2]} and ${names[r3]} overlap inside ${names[0]}`,
+        explain: (names, [r1, r2, r3]) => `${names[r2]} and ${names[r3]} overlap each other while remaining completely separate from ${names[r1]}.`
+      },
+      {
+        id: "TWO_OVERLAP_ONE_IN_INTERSECTION",
+        title: "Two overlapping subsets with a third inside their overlap",
+        shapes: D4_IN_A_BC_OVERLAP_D_IN_BOTH,
+        describe: (names, [r1, r2, r3]) => `${names[r1]} and ${names[r2]} overlap; ${names[r3]} sits inside their overlap`,
+        explain: (names, [r1, r2, r3]) => `Every member of ${names[r3]} belongs to both ${names[r1]} and ${names[r2]}.`
+      },
+      {
+        id: "TWO_OVERLAP_ONE_IN_ONE_ONLY",
+        title: "Two overlapping subsets with a third inside just one",
+        shapes: D4_IN_A_BC_OVERLAP_D_IN_C,
+        describe: (names, [r1, r2, r3]) => `${names[r1]} and ${names[r2]} overlap; ${names[r3]} sits inside ${names[r2]} outside ${names[r1]}`,
+        explain: (names, [r1, r2, r3]) => `Every member of ${names[r3]} is in ${names[r2]}, and none are in ${names[r1]}.`
+      },
+      {
+        id: "NESTED_PAIR_THIRD_OVERLAPS_OUTER_ONLY",
+        title: "Nested pair, third overlaps outer only",
+        shapes: D4_IN_A_C_IN_B_D_OVERLAPS_B_ONLY,
+        describe: (names, [r1, r2, r3]) => `${names[r2]} is inside ${names[r1]}; ${names[r3]} overlaps ${names[r1]} without touching ${names[r2]}`,
+        explain: (names, [r1, r2, r3]) => `${names[r3]} overlaps with ${names[r1]} (and extends outside it), but shares no members with ${names[r2]}.`
+      },
+      {
+        id: "NESTED_PAIR_THIRD_OVERLAPS_BOTH",
+        title: "Nested pair, third overlaps both inner and outer",
+        shapes: D4_IN_A_C_IN_B_D_OVERLAPS_BOTH,
+        describe: (names, [r1, r2, r3]) => `${names[r2]} is inside ${names[r1]}; ${names[r3]} overlaps both ${names[r1]} and ${names[r2]}`,
+        explain: (names, [r1, r2, r3]) => `${names[r3]} overlaps with ${names[r2]}, overlaps with the rest of ${names[r1]}, and also extends outside ${names[r1]}.`
+      },
+      {
+        id: "MIDDLE_CONTAINS_INTERNAL_OVERLAP",
+        title: "Two subsets overlapping only inside a third",
+        shapes: D4_IN_A_C_MIDDLE_BD_OVERLAP_INSIDE,
+        describe: (names, [r1, r2, r3]) => `${names[r1]} and ${names[r3]} overlap each other only inside ${names[r2]}`,
+        explain: (names, [r1, r2, r3]) => `${names[r1]} and ${names[r3]} only share members that also belong to ${names[r2]}, while each also extends outside ${names[r2]}.`
+      },
+      {
+        id: "THREE_IN_A_CHAIN",
+        title: "Three subsets in a chain",
+        shapes: D4_IN_A_BCD_LINEAR_CHAIN,
+        describe: (names, [r1, r2, r3]) => `${names[r1]} overlaps ${names[r2]}, and ${names[r2]} overlaps ${names[r3]}, but ${names[r1]} and ${names[r3]} are separate`,
+        explain: (names, [r1, r2, r3]) => `${names[r3]} overlaps ${names[r2]} but shares no members with ${names[r1]}, so the three subsets form a chain inside ${names[0]}.`
+      },
+      {
+        id: "TWO_OVERLAP_ONE_IN_LEFT_ONLY",
+        title: "Two overlapping subsets with a third inside the left one only",
+        shapes: D4_IN_A_BC_OVERLAP_D_IN_B,
+        describe: (names, [r1, r2, r3]) => `${names[r1]} and ${names[r2]} overlap; ${names[r3]} sits inside ${names[r1]} outside ${names[r2]}`,
+        explain: (names, [r1, r2, r3]) => `Every member of ${names[r3]} is in ${names[r1]}, and none are in ${names[r2]}.`
+      },
+      {
+        id: "TWO_DISJOINT_ONE_NESTED_LEFT",
+        title: "Two separate subsets, the left one containing a sub-subset",
+        shapes: D4_IN_A_BC_DISJOINT_D_IN_B,
+        describe: (names, [r1, r2, r3]) => `${names[r1]} and ${names[r2]} are separate; ${names[r3]} sits inside ${names[r1]}`,
+        explain: (names, [r1, r2, r3]) => `${names[r3]} is completely inside ${names[r1]}, while ${names[r2]} sits separately inside ${names[0]}.`
+      },
+      {
+        id: "TWO_OVERLAP_ONE_DISJOINT_RIGHT",
+        title: "Two overlapping subsets + one separate subset on the right",
+        shapes: D4_IN_A_D_DISJOINT_BC_OVERLAP_ISOSCELES,
+        describe: (names, [r1, r2, r3]) => `${names[r1]} and ${names[r2]} overlap; ${names[r3]} is separate inside ${names[0]}`,
+        explain: (names, [r1, r2, r3]) => `${names[r1]} and ${names[r2]} overlap each other while remaining completely separate from ${names[r3]}.`
+      }
+    ];
+
+    /**
+     * Resolve an archetype + permutation (or legacy templateId) into concrete 4-set shapes.
+     */
+    function resolveCustomShapes(rec) {
+      if (rec.archetypeId) {
+        const arch = DIAGRAM_ARCHETYPES.find(a => a.id === rec.archetypeId) || DIAGRAM_ARCHETYPES[0];
+        const perm = Array.isArray(rec.perm) && rec.perm.length === 3 ? rec.perm : [1, 2, 3];
+        return {
+          arch,
+          perm,
+          shapes: applyInnerPermutation(arch.shapes, perm)
+        };
+      }
+      // Backwards compatibility with any earlier saved records using templateId
+      const legacyMap = {
+        D4_IN_A_BCD_EQUILATERAL_DISJOINT: { id: "THREE_DISJOINT", perm: [1, 2, 3] },
+        D4_IN_A_BCD_EQUILATERAL_OVERLAP: { id: "THREE_MUTUAL_OVERLAP", perm: [1, 2, 3] },
+        D4_CONCENTRIC_4: { id: "NESTED_CHAIN", perm: [1, 2, 3] },
+        D4_CONCENTRIC_A_B_D_C: { id: "NESTED_CHAIN", perm: [1, 3, 2] },
+        D4_CONCENTRIC_A_D_B_C: { id: "NESTED_CHAIN", perm: [3, 1, 2] },
+        D4_IN_A_B_CONTAINS_CD_DISJOINT: { id: "ONE_CONTAINS_TWO_DISJOINT", perm: [1, 2, 3] },
+        D4_IN_A_B_CONTAINS_CD_OVERLAP: { id: "ONE_CONTAINS_TWO_OVERLAP", perm: [1, 2, 3] },
+        D4_IN_A_BC_DISJOINT_D_IN_C: { id: "TWO_DISJOINT_ONE_NESTED", perm: [1, 2, 3] },
+        D4_IN_A_BC_DISJOINT_D_IN_B: { id: "TWO_DISJOINT_ONE_NESTED", perm: [2, 1, 3] },
+        D4_IN_A_BD_DISJOINT_C_IN_B: { id: "TWO_DISJOINT_ONE_NESTED", perm: [3, 1, 2] },
+        D4_IN_A_B_DISJOINT_C_IN_D: { id: "TWO_DISJOINT_ONE_NESTED", perm: [1, 3, 2] },
+        D4_IN_A_BC_DISJOINT_D_BRIDGES_BC: { id: "ONE_BRIDGES_TWO_DISJOINT", perm: [1, 2, 3] },
+        D4_IN_A_B_DISJOINT_CD_OVERLAP_ISOSCELES: { id: "ONE_DISJOINT_TWO_OVERLAP", perm: [1, 2, 3] },
+        D4_IN_A_D_DISJOINT_BC_OVERLAP_ISOSCELES: { id: "ONE_DISJOINT_TWO_OVERLAP", perm: [3, 1, 2] },
+        D4_IN_A_BC_OVERLAP_D_IN_BOTH: { id: "TWO_OVERLAP_ONE_IN_INTERSECTION", perm: [1, 2, 3] },
+        D4_IN_A_BC_OVERLAP_D_IN_C: { id: "TWO_OVERLAP_ONE_IN_ONE_ONLY", perm: [1, 2, 3] },
+        D4_IN_A_BC_OVERLAP_D_IN_B: { id: "TWO_OVERLAP_ONE_IN_ONE_ONLY", perm: [2, 1, 3] },
+        D4_IN_A_C_IN_B_D_OVERLAPS_B_ONLY: { id: "NESTED_PAIR_THIRD_OVERLAPS_OUTER_ONLY", perm: [1, 2, 3] },
+        D4_IN_A_C_IN_B_D_OVERLAPS_BOTH: { id: "NESTED_PAIR_THIRD_OVERLAPS_BOTH", perm: [1, 2, 3] }
+      };
+      const mapped = legacyMap[rec.templateId] || { id: "THREE_DISJOINT", perm: [1, 2, 3] };
+      const arch = DIAGRAM_ARCHETYPES.find(a => a.id === mapped.id) || DIAGRAM_ARCHETYPES[0];
+      return {
+        arch,
+        perm: mapped.perm,
+        shapes: applyInnerPermutation(arch.shapes, mapped.perm)
+      };
+    }
+
     // =========================================================================
-    // QUIZ TOPICS (Practice Round + 17 Mathematical Topics)
+    // BUILT-IN QUIZ TOPICS (Practice Round + 15 Mathematical Topics)
     // =========================================================================
-    // Compact helper: the first diagram is correct, the rest are distractors
     const stepOf = (right, wrong, explanation) => ({
       options: [{ shapes: right, correct: true }, ...wrong.map(shapes => ({ shapes, correct: false }))],
       explanation
     });
 
-    const TOPICS = [
+    const BUILTIN_TOPICS = [
       {
         id: "living-things-practice",
         isPractice: true,
@@ -1647,7 +2500,7 @@
     // SORTING ITEMS (class projector mode). Format: "label@bits", where bits give membership
     // of sets 1-4 in order (1 = member). "0000" means not in the first set at all.
     // =========================================================================
-    const TOPIC_ITEMS = {
+    const BUILTIN_TOPIC_ITEMS = {
       "living-things-practice": ["Mushroom@1000","Bacteria@1000","Yeast@1000","Fern@1100","Pōhutukawa@1100","Daisy@1100","Moss@1100","Sparrow@1010","Snapper@1010","Cat@1010","Tūī@1010","Labrador@1011","Pug@1011","Border collie@1011","Husky@1011","Rock@0000","Bicycle@0000","Sunlight@0000","Water@0000"],
       "number-sets-multiples": ["1@1000","5@1000","7@1000","2@1100","4@1100","10@1100","3@1010","9@1010","15@1010","6@1110","18@1110","30@1110","12@1111","24@1111","36@1111","60@1111","−4@0000","½@0000","2.5@0000"],
       "whole-numbers-factors": ["5@1000","7@1000","10@1000","20@1000","6@1100","12@1100","18@1100","36@1100","3@1110","9@1110","2@1101","4@1101","1@1111","8@1001","16@1001","−2@0000","½@0000","1.5@0000"],
@@ -1665,6 +2518,119 @@
       "3d-shapes-polyhedra-prisms-cylinders": ["Sphere@1000","Cone@1000","Hemisphere@1000","Ice-cream cone@1000","Square-based pyramid@1100","Pentagonal pyramid@1100","Tetrahedron@1100","Octahedron@1100","Cube@1110","Cuboid@1110","Triangular prism@1110","Hexagonal prism@1110","Cylinder@1001","Tin can@1001","Paper towel roll@1001","Circle@0000","Square@0000","Triangle@0000"],
       "equations-one-solution-linear-quadratic": ["x + 1 = x + 2@1000","2x = 2x@1000","|x| = 3@1000","2ˣ = 8@1100","x³ = 8@1100","√x = 3@1100","x + 3 = 5@1110","4x − 7 = 9@1110","x ÷ 2 = 6@1110","x² = 0@1101","x² − 6x + 9 = 0@1101","(x − 2)² = 0@1101","x² = 9@1001","x² + 1 = 0@1001","x² − 5x + 6 = 0@1001","3x + 5@0000","x² − 4@0000","7 + 2@0000"]
     };
+
+    // Active runtime arrays (built-ins + custom topics loaded from localStorage)
+    let TOPICS = [];
+    let TOPIC_ITEMS = {};
+    let activeQuiz = null; // set while playing a shared / saved quiz
+    const QUIZ_STORAGE_KEY = "venn_quiz_saved_quizzes_v1";
+
+    // =========================================================================
+    // CUSTOM TOPIC PERSISTENCE & AUTO-GENERATION
+    // =========================================================================
+    function buildTopicFromCustomRecord(rec) {
+      const { arch, perm, shapes } = resolveCustomShapes(rec);
+      const names = rec.sets.map(s => s.name);
+      const { step1Shapes, step1Explain, step2Shapes, step2Explain } = deriveProgressiveSteps(shapes, names);
+
+      const step1 = stepOf(step1Shapes, [D2_A_IN_B, D2_OVERLAP, D2_DISJOINT], step1Explain);
+
+      const allD3 = [
+        D3_CONCENTRIC_C_IN_B_IN_A,
+        D3_CONCENTRIC_B_IN_C_IN_A,
+        D3_B_C_DISJOINT_IN_A,
+        D3_B_C_OVERLAP_IN_A,
+        D3_THREE_WAY_OVERLAP,
+        D3_ISOSCELES_A_DISJOINT_BC_OVERLAP
+      ];
+      const d3Wrong = allD3.filter(g => g !== step2Shapes).slice(0, 3);
+      const step2 = stepOf(step2Shapes, d3Wrong, step2Explain);
+
+      // Build distractor pool from other archetypes + other permutations of the same archetype
+      const correctSig = geometrySignature(shapes);
+      const candidateDistractors = [];
+      const seenSigs = new Set([correctSig]);
+
+      // First include other permutations of the same archetype (great colour-matching distractors!)
+      INNER_PERMUTATIONS.forEach(p => {
+        const s = applyInnerPermutation(arch.shapes, p);
+        const sig = geometrySignature(s);
+        if (!seenSigs.has(sig)) {
+          seenSigs.add(sig);
+          candidateDistractors.push(s);
+        }
+      });
+
+      // Then include other structural archetypes
+      DIAGRAM_ARCHETYPES.forEach(otherArch => {
+        if (otherArch.id === arch.id) return;
+        const s = applyInnerPermutation(otherArch.shapes, perm);
+        const sig = geometrySignature(s);
+        if (!seenSigs.has(sig)) {
+          seenSigs.add(sig);
+          candidateDistractors.push(s);
+        }
+      });
+
+      const distractors = candidateDistractors.slice(0, 3);
+      const step3 = stepOf(shapes, distractors, arch.explain(names, perm));
+
+      return {
+        id: rec.id,
+        isPractice: false,
+        isCustom: true,
+        title: rec.title,
+        sets: rec.sets,
+        steps: [step1, step2, step3]
+      };
+    }
+
+    function loadCustomTopicsFromStorage() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCustomTopicsToStorage(records) {
+      try {
+        localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {
+        alert("Could not save to local storage (storage may be full or disabled in this browser).");
+      }
+    }
+
+    // Build the topic list for a quiz: chosen built-ins first, then the custom topics packed inside it
+    function buildQuizTopics(def) {
+      TOPIC_ITEMS = {};
+      const builtins = def.b.map(id => BUILTIN_TOPICS.find(t => t.id === id)).filter(Boolean);
+      builtins.forEach(t => { TOPIC_ITEMS[t.id] = BUILTIN_TOPIC_ITEMS[t.id] || []; });
+      const customs = [];
+      def.c.forEach(rec => {
+        try {
+          customs.push(buildTopicFromCustomRecord(rec));
+          TOPIC_ITEMS[rec.id] = rec.items;
+        } catch (e) { /* skip a topic that cannot be built */ }
+      });
+      TOPICS = [...builtins, ...customs];
+    }
+
+    function rebuildAllTopics() {
+      if (activeQuiz) { buildQuizTopics(activeQuiz); return; }
+      const customRecords = loadCustomTopicsFromStorage();
+      const customTopics = customRecords.map(buildTopicFromCustomRecord);
+      TOPICS = [...BUILTIN_TOPICS, ...customTopics];
+      TOPIC_ITEMS = { ...BUILTIN_TOPIC_ITEMS };
+      customRecords.forEach(rec => {
+        TOPIC_ITEMS[rec.id] = Array.isArray(rec.items) ? rec.items : [];
+      });
+    }
+
+    rebuildAllTopics();
 
     // Application State
     let currentTopicIndex = 0;
@@ -1711,26 +2677,47 @@
 
     function populateTopicDropdown() {
       topicSelect.innerHTML = "";
+      let customCounter = 0;
       TOPICS.forEach((topic, idx) => {
         const opt = document.createElement("option");
         opt.value = idx;
-        opt.textContent = topic.isPractice
-          ? `Practice: ${topic.title.replace(" (Practice Round)", "")}`
-          : `${idx}. ${topic.title}`;
+        if (activeQuiz) {
+          opt.textContent = `${idx + 1}. ${topic.title.replace(" (Practice Round)", "")}`;
+          topicSelect.appendChild(opt);
+          return;
+        }
+        if (topic.isPractice) {
+          opt.textContent = `Practice: ${topic.title.replace(" (Practice Round)", "")}`;
+        } else if (topic.isCustom) {
+          customCounter += 1;
+          opt.textContent = `Custom ${customCounter}: ${topic.title}`;
+        } else {
+          opt.textContent = `${idx}. ${topic.title}`;
+        }
         topicSelect.appendChild(opt);
       });
     }
 
     function updateScoreBadge() {
+      if (activeQuiz) {
+        let quizScore = 0;
+        firstTryCorrect.forEach(arr => arr.forEach(v => { if (v) quizScore += 1; }));
+        scoreBadge.textContent = `Quiz Score: ${quizScore} / ${TOPICS.length * 3}`;
+        scoreBadge.title = "First-try accuracy across this quiz";
+        return;
+      }
+      scoreBadge.title = "First-try accuracy on the built-in mathematical topics";
       let mathsScore = 0;
+      let builtinMathsCount = 0;
       TOPICS.forEach((topic, tIdx) => {
-        if (!topic.isPractice) {
+        if (!topic.isPractice && !topic.isCustom) {
+          builtinMathsCount += 1;
           firstTryCorrect[tIdx].forEach(val => {
             if (val) mathsScore += 1;
           });
         }
       });
-      scoreBadge.textContent = `Maths Score: ${mathsScore} / ${(TOPICS.length - 1) * 3}`;
+      scoreBadge.textContent = `Maths Score: ${mathsScore} / ${builtinMathsCount * 3}`;
     }
 
     function renderDiagramSVG(shapes) {
@@ -1755,13 +2742,19 @@
     function renderLeftPanel() {
       const topic = TOPICS[currentTopicIndex];
       const visibleCount = currentStepIndex + 2;
+      const builtinTotal = BUILTIN_TOPICS.filter(t => !t.isPractice).length;
 
-      if (topic.isPractice) {
+      topicCounter.className = "topic-badge";
+      if (activeQuiz) {
+        topicCounter.textContent = `Topic ${currentTopicIndex + 1} of ${TOPICS.length}`;
+      } else if (topic.isPractice) {
         topicCounter.textContent = "Practice Round";
         topicCounter.classList.add("practice");
+      } else if (topic.isCustom) {
+        topicCounter.textContent = "Custom Teacher Topic";
+        topicCounter.classList.add("custom");
       } else {
-        topicCounter.textContent = `Topic ${currentTopicIndex} of ${TOPICS.length - 1}`;
-        topicCounter.classList.remove("practice");
+        topicCounter.textContent = `Topic ${currentTopicIndex} of ${builtinTotal}`;
       }
 
       topicTitle.textContent = topic.title;
@@ -1793,10 +2786,10 @@
             <div class="set-swatch"></div>
             <div class="set-info">
               <div class="set-label-row">
-                <span class="set-name">${setObj.name}</span>
+                <span class="set-name">${esc(setObj.name)}</span>
                 ${isNew && currentStepIndex > 0 ? `<span class="new-tag">Added</span>` : ""}
               </div>
-              <span class="set-hint">${setObj.hint}</span>
+              <span class="set-hint">${esc(setObj.hint || "")}</span>
             </div>
           `;
           setsList.appendChild(card);
@@ -1848,7 +2841,8 @@
           ${renderDiagramSVG(opt.shapes)}
         `;
 
-        if (projectorMode && isCorrectShown) {
+        const hasItems = (TOPIC_ITEMS[TOPICS[currentTopicIndex].id] || []).length > 0;
+        if (projectorMode && isCorrectShown && hasItems) {
           card.classList.add("explorable");
           card.addEventListener("click", openExplore);
           card.addEventListener("keydown", e => {
@@ -1904,11 +2898,12 @@
     }
 
     function showSuccessFeedback(explanation) {
+      const hasItems = (TOPIC_ITEMS[TOPICS[currentTopicIndex].id] || []).length > 0;
       feedbackBox.className = "feedback-box success visible";
       feedbackText.innerHTML = `
         <strong>Spot on!</strong>
-        <span>${explanation}</span>
-        ${projectorMode ? `<span class="explore-tip">Click the correct diagram to enlarge it and sort examples into its regions.</span>` : ""}
+        <span>${esc(explanation)}</span>
+        ${projectorMode && hasItems ? `<span class="explore-tip">Click the correct diagram to enlarge it and sort examples into its regions.</span>` : ""}
       `;
 
       feedbackActions.innerHTML = "";
@@ -1931,7 +2926,7 @@
         const nextTopicBtn = document.createElement("button");
         nextTopicBtn.type = "button";
         nextTopicBtn.className = "btn btn-primary";
-        nextTopicBtn.textContent = hasNextTopic ? "Next Topic →" : "View All Topics Summary";
+        nextTopicBtn.textContent = hasNextTopic ? "Next Topic →" : (activeQuiz ? "View Quiz Summary" : "View All Topics Summary");
         nextTopicBtn.addEventListener("click", () => {
           if (hasNextTopic) {
             loadTopic(currentTopicIndex + 1);
@@ -1944,11 +2939,11 @@
     }
 
     function loadTopic(topicIdx) {
-      currentTopicIndex = topicIdx;
+      currentTopicIndex = Math.max(0, Math.min(topicIdx, TOPICS.length - 1));
       currentStepIndex = 0;
       stepAnsweredCorrectly = false;
       wrongGuessesInCurrentStep.clear();
-      topicSelect.value = topicIdx;
+      topicSelect.value = currentTopicIndex;
       feedbackBox.className = "feedback-box";
       renderAll();
     }
@@ -1958,12 +2953,35 @@
       renderGrid();
     }
 
+    function deleteCustomTopic(topicId) {
+      if (!confirm("Delete this custom topic permanently from this device?")) return;
+      const existing = loadCustomTopicsFromStorage().filter(r => r.id !== topicId);
+      saveCustomTopicsToStorage(existing);
+
+      const oldActiveId = TOPICS[currentTopicIndex]?.id;
+      rebuildAllTopics();
+      topicStepOptionsOrder = {};
+      topicCompletion = TOPICS.map(() => [false, false, false]);
+      firstTryCorrect = TOPICS.map(() => [false, false, false]);
+      populateTopicDropdown();
+      updateScoreBadge();
+
+      const nextIdx = TOPICS.findIndex(t => t.id === oldActiveId);
+      loadTopic(nextIdx >= 0 ? nextIdx : 0);
+      openOverviewModal();
+    }
+
     function openOverviewModal() {
       overviewList.innerHTML = "";
+      document.getElementById("modalHeading").textContent = activeQuiz
+        ? `${activeQuiz.title} — Progress`
+        : "All Topics & Progress";
+      let customIdx = 0;
       TOPICS.forEach((topic, idx) => {
         const completedSteps = topicCompletion[idx].filter(Boolean).length;
         const row = document.createElement("div");
-        row.className = `overview-row ${topic.isPractice ? "practice-row" : ""}`;
+        const rowClass = topic.isPractice ? "practice-row" : (topic.isCustom && !activeQuiz ? "custom-row" : "");
+        row.className = `overview-row ${rowClass}`;
 
         let chipClass = "todo";
         let chipText = "Not started";
@@ -1975,13 +2993,63 @@
           chipText = `Step ${completedSteps} / 3`;
         }
 
+        let prefix = `${idx}. `;
+        if (topic.isPractice) prefix = "Practice: ";
+        if (topic.isCustom) {
+          customIdx += 1;
+          prefix = `Custom ${customIdx}: `;
+        }
+        if (activeQuiz) prefix = `${idx + 1}. `;
+
         row.innerHTML = `
           <div>
-            <div class="overview-title">${topic.isPractice ? "Practice: " : `${idx}. `}${topic.title}</div>
-            <div class="overview-sets">${topic.sets.map(s => s.name).join(" • ")}</div>
+            <div class="overview-title">
+              <span>${esc(prefix + topic.title)}</span>
+              ${topic.isCustom && !activeQuiz ? `<span class="topic-badge custom">Custom</span>` : ""}
+            </div>
+            <div class="overview-sets">${topic.sets.map(s => esc(s.name)).join(" • ")}</div>
           </div>
-          <span class="status-chip ${chipClass}">${chipText}</span>
+          <div class="overview-right">
+            <span class="status-chip ${chipClass}">${chipText}</span>
+          </div>
         `;
+
+        if (!activeQuiz) {
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "btn btn-sm";
+          copyBtn.textContent = "Copy & edit";
+          copyBtn.title = "Edit a copy of this topic and save it as a new custom topic";
+          copyBtn.addEventListener("click", e => {
+            e.stopPropagation();
+            copyTopicToBuilder(topic);
+          });
+          row.querySelector(".overview-right").appendChild(copyBtn);
+        }
+
+        if (topic.isCustom && !activeQuiz) {
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn btn-sm";
+          editBtn.textContent = "Edit";
+          editBtn.title = "Edit this custom topic";
+          editBtn.addEventListener("click", e => {
+            e.stopPropagation();
+            editCustomTopic(topic.id);
+          });
+          row.querySelector(".overview-right").appendChild(editBtn);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger btn-sm";
+          delBtn.textContent = "Delete";
+          delBtn.title = "Remove this custom topic";
+          delBtn.addEventListener("click", e => {
+            e.stopPropagation();
+            deleteCustomTopic(topic.id);
+          });
+          row.querySelector(".overview-right").appendChild(delBtn);
+        }
 
         row.addEventListener("click", () => {
           overviewModal.classList.remove("open");
@@ -2014,7 +3082,498 @@
       if (e.target === overviewModal) overviewModal.classList.remove("open");
     });
 
+    // =========================================================================
+    // TEACHER CUSTOM TOPIC BUILDER MODAL
+    // =========================================================================
+    const builderModal = document.getElementById("builderModal");
+    const builderError = document.getElementById("builderError");
+    const builderBackBtn = document.getElementById("builderBackBtn");
+    const builderNextBtn = document.getElementById("builderNextBtn");
+
+    let builderState = null;
+
+    function resetBuilderState(existingRecord = null) {
+      if (existingRecord) {
+        const { arch, perm } = resolveCustomShapes(existingRecord);
+        const regionItems = {};
+        (existingRecord.items || []).forEach(str => {
+          const i = str.lastIndexOf("@");
+          if (i > 0) {
+            const label = str.slice(0, i);
+            const bits = str.slice(i + 1);
+            (regionItems[bits] = regionItems[bits] || []).push(label);
+          }
+        });
+        builderState = {
+          editingId: existingRecord.id,
+          step: 0,
+          maxStepReached: 2,
+          title: existingRecord.title,
+          sets: existingRecord.sets.map(s => ({ name: s.name, hint: s.hint || "" })),
+          archetypeId: arch.id,
+          perm: [...perm],
+          regionItems
+        };
+      } else {
+        builderState = {
+          editingId: null,
+          step: 0,
+          maxStepReached: 0,
+          title: "",
+          sets: [
+            { name: "", hint: "" },
+            { name: "", hint: "" },
+            { name: "", hint: "" },
+            { name: "", hint: "" }
+          ],
+          archetypeId: DIAGRAM_ARCHETYPES[0].id,
+          perm: [1, 2, 3],
+          regionItems: {} // e.g. "1000": ["Example 1"], "0000": ["Non-example 1"]
+        };
+      }
+    }
+
+    function showBuilderError(msg) {
+      if (!msg) {
+        builderError.textContent = "";
+        builderError.classList.remove("visible");
+      } else {
+        builderError.textContent = msg;
+        builderError.classList.add("visible");
+      }
+    }
+
+    function validateStep0() {
+      const titleInput = document.getElementById("bTopicTitle");
+      if (titleInput) builderState.title = titleInput.value.trim();
+      if (!builderState.title) {
+        showBuilderError("Please enter a topic title.");
+        return false;
+      }
+      for (let i = 0; i < 4; i++) {
+        if (!builderState.sets[i].name.trim()) {
+          showBuilderError(`Please enter a name for Set ${i + 1}.`);
+          return false;
+        }
+      }
+      return true;
+    }
+
+    // Determine all distinct regions present in a 4-set diagram (always includes "0000" outside Set 1)
+    function detectActiveRegions(shapes) {
+      const found = new Set(["0000"]);
+      for (let x = 8; x <= 232; x += 2) {
+        for (let y = 8; y <= 162; y += 2) {
+          let bits = "";
+          for (let i = 0; i < 4; i++) {
+            const c = shapes.find(s => s.set === i);
+            bits += c && (x - c.cx) ** 2 + (y - c.cy) ** 2 <= c.r * c.r ? "1" : "0";
+          }
+          if (bits[0] === "1") {
+            found.add(bits);
+          }
+        }
+      }
+      return Array.from(found).sort((a, b) => {
+        if (a === "0000") return 1;
+        if (b === "0000") return -1;
+        const countA = a.split("").filter(ch => ch === "1").length;
+        const countB = b.split("").filter(ch => ch === "1").length;
+        return countA - countB || b.localeCompare(a);
+      });
+    }
+
+    function describeRegionBits(bits, setNames) {
+      if (bits === "0000") {
+        return `Outside “${setNames[0]}” (Non-examples)`;
+      }
+      const inside = [];
+      const outside = [];
+      for (let i = 0; i < 4; i++) {
+        if (bits[i] === "1") inside.push(setNames[i]);
+        else if (i > 0) outside.push(setNames[i]);
+      }
+      if (inside.length === 1) {
+        return `Only in “${inside[0]}” (outside the inner subsets)`;
+      }
+      const inInner = inside.slice(1);
+      if (outside.length === 0) {
+        return `In ALL sets (${inInner.join(" + ")})`;
+      }
+      return `In ${inInner.join(" & ")} (not ${outside.join(" or ")})`;
+    }
+
+    function renderBuilderStep0() {
+      document.getElementById("bTopicTitle").value = builderState.title;
+      const container = document.getElementById("builderSetsInputs");
+      container.innerHTML = "";
+
+      const setPlaceholders = [
+        { name: "e.g. NZ Native Birds", hint: "e.g. Birds native to Aotearoa New Zealand" },
+        { name: "e.g. Flightless Birds", hint: "e.g. Kiwi, kākāpō, takahē, weka" },
+        { name: "e.g. Nocturnal Birds", hint: "e.g. Birds active primarily at night" },
+        { name: "e.g. Parrots", hint: "e.g. Kākāpō, kea, kākā, kākāriki" }
+      ];
+
+      builderState.sets.forEach((s, idx) => {
+        const box = document.createElement("div");
+        box.className = `builder-set-box set-theme-${idx}`;
+        box.innerHTML = `
+          <div class="builder-set-header">
+            <span class="set-swatch" style="width:16px;height:16px;margin:0;"></span>
+            <span>Set ${idx + 1} ${idx === 0 ? "(Overarching Universal Set)" : ""}</span>
+          </div>
+          <input class="form-input" data-set-field="name" data-set-idx="${idx}" type="text"
+            placeholder="Set ${idx + 1} name (${setPlaceholders[idx].name})" value="${esc(s.name)}" />
+          <input class="form-input" data-set-field="hint" data-set-idx="${idx}" type="text"
+            placeholder="Short description / hint (${setPlaceholders[idx].hint})" value="${esc(s.hint)}" />
+        `;
+        container.appendChild(box);
+      });
+
+      container.querySelectorAll("input").forEach(inp => {
+        inp.addEventListener("input", e => {
+          const i = Number(e.target.dataset.setIdx);
+          const field = e.target.dataset.setField;
+          builderState.sets[i][field] = e.target.value;
+          showBuilderError("");
+        });
+      });
+    }
+
+    function renderBuilderStep1() {
+      const names = builderState.sets.map(s => s.name.trim());
+      document.getElementById("bOuterName").textContent = names[0];
+
+      const legend = document.getElementById("bTemplateLegend");
+      legend.innerHTML = names.map((n, i) =>
+        `<span class="legend-chip" style="font-size:0.84rem;padding:4px 10px;">
+          <span class="legend-dot" style="width:12px;height:12px;border-color:${SET_STYLES[i].stroke};background:${SET_STYLES[i].fill}"></span>
+          Set ${i + 1}: ${esc(n)}
+        </span>`
+      ).join("");
+
+      const selectedArch = DIAGRAM_ARCHETYPES.find(a => a.id === builderState.archetypeId) || DIAGRAM_ARCHETYPES[0];
+
+      // Build unique permutations for the selected archetype
+      const uniquePerms = [];
+      const seenPermSigs = new Set();
+      INNER_PERMUTATIONS.forEach(p => {
+        const shapes = applyInnerPermutation(selectedArch.shapes, p);
+        const sig = geometrySignature(shapes);
+        if (!seenPermSigs.has(sig)) {
+          seenPermSigs.add(sig);
+          uniquePerms.push({ perm: p, shapes });
+        }
+      });
+
+      // Ensure builderState.perm matches one of the unique permutations
+      const activeSig = geometrySignature(applyInnerPermutation(selectedArch.shapes, builderState.perm));
+      if (!seenPermSigs.has(activeSig)) {
+        builderState.perm = [...uniquePerms[0].perm];
+      }
+
+      const permPanel = document.getElementById("bPermPanel");
+      const permGrid = document.getElementById("bPermGrid");
+      const permTitle = document.getElementById("bPermTitle");
+      permTitle.textContent = `Colour Arrangement: ${selectedArch.describe(names, builderState.perm)}`;
+
+      if (uniquePerms.length <= 1) {
+        permPanel.style.display = "none";
+      } else {
+        permPanel.style.display = "block";
+        permGrid.innerHTML = "";
+        uniquePerms.forEach((entry, idx) => {
+          const isSel = geometrySignature(entry.shapes) === geometrySignature(applyInnerPermutation(selectedArch.shapes, builderState.perm));
+          const card = document.createElement("div");
+          card.className = "perm-card" + (isSel ? " selected" : "");
+          card.setAttribute("role", "button");
+          card.setAttribute("tabindex", "0");
+          card.title = selectedArch.describe(names, entry.perm);
+          card.innerHTML = `
+            ${renderDiagramSVG(entry.shapes)}
+            <span class="perm-badge">Option ${idx + 1}</span>
+          `;
+          const pickPerm = () => {
+            builderState.perm = [...entry.perm];
+            showBuilderError("");
+            renderBuilderStep1();
+          };
+          card.addEventListener("click", pickPerm);
+          card.addEventListener("keydown", e => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickPerm(); }
+          });
+          permGrid.appendChild(card);
+        });
+      }
+
+      // Render every available diagram type
+      const grid = document.getElementById("bTemplateGrid");
+      grid.innerHTML = "";
+
+      DIAGRAM_ARCHETYPES.forEach(arch => {
+        const isSelected = builderState.archetypeId === arch.id;
+        const previewPerm = isSelected ? builderState.perm : [1, 2, 3];
+        const previewShapes = applyInnerPermutation(arch.shapes, previewPerm);
+
+        const card = document.createElement("div");
+        card.className = "template-card" + (isSelected ? " selected" : "");
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.innerHTML = `
+          ${renderDiagramSVG(previewShapes)}
+          <div class="template-caption">${esc(arch.describe(names, previewPerm))}</div>
+        `;
+        const selectArch = () => {
+          builderState.archetypeId = arch.id;
+          showBuilderError("");
+          renderBuilderStep1();
+        };
+        card.addEventListener("click", selectArch);
+        card.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectArch(); }
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderBuilderStep2() {
+      const names = builderState.sets.map(s => s.name.trim());
+      const arch = DIAGRAM_ARCHETYPES.find(a => a.id === builderState.archetypeId) || DIAGRAM_ARCHETYPES[0];
+      const shapes = applyInnerPermutation(arch.shapes, builderState.perm);
+      document.getElementById("bOuterName2").textContent = names[0];
+
+      document.getElementById("bRegionPreviewSvg").innerHTML = renderDiagramSVG(shapes);
+      document.getElementById("bRegionPreviewLegend").innerHTML = names.map((n, i) =>
+        `<div style="display:flex;align-items:center;gap:7px;font-weight:600;">
+          <span style="width:12px;height:12px;border-radius:50%;border:2.5px solid ${SET_STYLES[i].stroke};background:${SET_STYLES[i].fill};flex-shrink:0;"></span>
+          <span>${esc(n)}</span>
+        </div>`
+      ).join("");
+
+      const activeRegions = detectActiveRegions(shapes);
+      const list = document.getElementById("bRegionsList");
+      list.innerHTML = "";
+
+      activeRegions.forEach(bits => {
+        if (!builderState.regionItems[bits]) builderState.regionItems[bits] = [];
+        const items = builderState.regionItems[bits];
+
+        const card = document.createElement("div");
+        card.className = "region-card" + (bits === "0000" ? " outside-card" : "");
+
+        const dotsHtml = bits.split("").map((b, i) =>
+          b === "1"
+            ? `<span class="region-mini-dot" title="${esc(names[i])}" style="border-color:${SET_STYLES[i].stroke};background:${SET_STYLES[i].fill};"></span>`
+            : ""
+        ).join("");
+
+        card.innerHTML = `
+          <div class="region-card-title">
+            <span>${esc(describeRegionBits(bits, names))}</span>
+            <span class="region-dots">${dotsHtml}</span>
+          </div>
+          <div class="region-input-row">
+            <input class="form-input" style="padding:6px 10px;font-size:0.86rem;" type="text"
+              placeholder="${bits === "0000" ? `Add non-example (not in ${names[0]})…` : "Add an example for this region…"}" />
+            <button class="btn btn-sm" type="button">Add</button>
+          </div>
+          <div class="region-tags"></div>
+        `;
+
+        const input = card.querySelector("input");
+        const addBtn = card.querySelector("button");
+        const tagsWrap = card.querySelector(".region-tags");
+
+        const renderTags = () => {
+          tagsWrap.innerHTML = "";
+          items.forEach((val, itemIdx) => {
+            const tag = document.createElement("span");
+            tag.className = "region-tag";
+            tag.innerHTML = `<span>${esc(val)}</span><button type="button" aria-label="Remove ${esc(val)}">×</button>`;
+            tag.querySelector("button").addEventListener("click", () => {
+              items.splice(itemIdx, 1);
+              renderTags();
+            });
+            tagsWrap.appendChild(tag);
+          });
+        };
+
+        const addItem = () => {
+          const val = input.value.trim().replace(/@/g, "");
+          if (!val) return;
+          items.push(val);
+          input.value = "";
+          showBuilderError("");
+          renderTags();
+          input.focus();
+        };
+
+        addBtn.addEventListener("click", addItem);
+        input.addEventListener("keydown", e => {
+          if (e.key === "Enter") { e.preventDefault(); addItem(); }
+        });
+
+        renderTags();
+        list.appendChild(card);
+      });
+    }
+
+    function goToBuilderStep(targetStep) {
+      if (targetStep === builderState.step) return;
+      // Save Step 0 input values before leaving Step 0
+      if (builderState.step === 0) {
+        const titleInput = document.getElementById("bTopicTitle");
+        if (titleInput) builderState.title = titleInput.value.trim();
+      }
+      // If advancing forward past Step 0, validate Step 0 first
+      if (targetStep > 0 && !validateStep0()) {
+        return;
+      }
+      builderState.step = targetStep;
+      builderState.maxStepReached = Math.max(builderState.maxStepReached, targetStep);
+      renderBuilder();
+    }
+
+    function renderBuilder() {
+      showBuilderError("");
+      document.getElementById("builderHeading").textContent = builderState.editingId
+        ? "Edit Custom Venn Diagram Topic"
+        : (builderState.isCopy ? "Copy & Edit as a New Custom Topic" : "Add Custom Venn Diagram Topic");
+
+      for (let i = 0; i < 3; i++) {
+        const tab = document.getElementById(`bTab-${i}`);
+        const pane = document.getElementById(`builderPane-${i}`);
+        tab.className = "builder-step-tab";
+        if (i < builderState.step) tab.classList.add("completed");
+        if (i === builderState.step) tab.classList.add("active");
+        pane.style.display = i === builderState.step ? "block" : "none";
+      }
+
+      builderBackBtn.style.visibility = builderState.step > 0 ? "visible" : "hidden";
+
+      if (builderState.step === 0) {
+        builderNextBtn.textContent = "Next: Choose Diagram & Colours →";
+        renderBuilderStep0();
+      } else if (builderState.step === 1) {
+        builderNextBtn.textContent = "Next: Populate Regions →";
+        renderBuilderStep1();
+      } else {
+        builderNextBtn.textContent = builderState.editingId ? "Update Topic on Device ✓" : "Save Topic to Device ✓";
+        renderBuilderStep2();
+      }
+    }
+
+    function openBuilderModal(existingRecord = null) {
+      resetBuilderState(existingRecord);
+      overviewModal.classList.remove("open");
+      builderModal.classList.add("open");
+      renderBuilder();
+    }
+
+    function editCustomTopic(topicId) {
+      const rec = loadCustomTopicsFromStorage().find(r => r.id === topicId);
+      if (rec) openBuilderModal(rec);
+    }
+
+    function closeBuilderModal() {
+      builderModal.classList.remove("open");
+    }
+
+    // Allow clicking directly on the top stepper tabs to move back or forward
+    [0, 1, 2].forEach(stepIdx => {
+      const tab = document.getElementById(`bTab-${stepIdx}`);
+      tab.addEventListener("click", () => goToBuilderStep(stepIdx));
+      tab.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          goToBuilderStep(stepIdx);
+        }
+      });
+    });
+
+    builderBackBtn.addEventListener("click", () => {
+      if (builderState.step > 0) {
+        goToBuilderStep(builderState.step - 1);
+      }
+    });
+
+    builderNextBtn.addEventListener("click", () => {
+      if (builderState.step === 0) {
+        if (!validateStep0()) return;
+        goToBuilderStep(1);
+      } else if (builderState.step === 1) {
+        if (!builderState.archetypeId) {
+          showBuilderError("Please select the Venn diagram that matches your four sets.");
+          return;
+        }
+        goToBuilderStep(2);
+      } else {
+        const arch = DIAGRAM_ARCHETYPES.find(a => a.id === builderState.archetypeId) || DIAGRAM_ARCHETYPES[0];
+        const shapes = applyInnerPermutation(arch.shapes, builderState.perm);
+        const activeRegions = detectActiveRegions(shapes);
+        const compiledItems = [];
+        activeRegions.forEach(bits => {
+          (builderState.regionItems[bits] || []).forEach(label => {
+            compiledItems.push(`${label}@${bits}`);
+          });
+        });
+
+        const recordId = builderState.editingId || `custom-${Date.now()}`;
+        const savedRecord = {
+          id: recordId,
+          title: builderState.title,
+          sets: builderState.sets.map((s, idx) => ({
+            name: s.name.trim(),
+            hint: s.hint.trim() || `Set ${idx + 1}`
+          })),
+          archetypeId: builderState.archetypeId,
+          perm: [...builderState.perm],
+          items: compiledItems
+        };
+
+        const existing = loadCustomTopicsFromStorage();
+        const existingIdx = existing.findIndex(r => r.id === recordId);
+        if (existingIdx >= 0) {
+          existing[existingIdx] = savedRecord;
+        } else {
+          existing.push(savedRecord);
+        }
+        saveCustomTopicsToStorage(existing);
+
+        rebuildAllTopics();
+        topicStepOptionsOrder = {};
+        topicCompletion = TOPICS.map(() => [false, false, false]);
+        firstTryCorrect = TOPICS.map(() => [false, false, false]);
+        populateTopicDropdown();
+        updateScoreBadge();
+
+        closeBuilderModal();
+        const targetTopicIdx = TOPICS.findIndex(t => t.id === recordId);
+        loadTopic(targetTopicIdx >= 0 ? targetTopicIdx : TOPICS.length - 1);
+      }
+    });
+
+    document.getElementById("createTopicBtn").addEventListener("click", () => openBuilderModal(null));
+    document.getElementById("overviewAddBtn").addEventListener("click", () => openBuilderModal(null));
+    document.getElementById("closeBuilderBtn").addEventListener("click", closeBuilderModal);
+    builderModal.addEventListener("click", e => {
+      if (e.target === builderModal) closeBuilderModal();
+    });
+
     document.addEventListener("keydown", e => {
+      if (worksheetModal.classList.contains("open")) {
+        if (e.key === "Escape") closeWorksheet();
+        return;
+      }
+      if (quizModal.classList.contains("open")) {
+        if (e.key === "Escape") closeQuizModal();
+        return;
+      }
+      if (builderModal.classList.contains("open")) {
+        if (e.key === "Escape") closeBuilderModal();
+        return;
+      }
       if (exploreOverlay.classList.contains("open")) {
         if (e.key === "Escape") closeExplore();
         return;
@@ -2070,7 +3629,6 @@
       if (stepAnsweredCorrectly) showSuccessFeedback(TOPICS[currentTopicIndex].steps[currentStepIndex].explanation);
     }
 
-    // Which sets contain the point (x, y) in the open diagram? Returns e.g. "1101".
     function regionAt(x, y) {
       let key = "";
       for (let i = 0; i < ex.k; i++) {
@@ -2080,7 +3638,6 @@
       return key;
     }
 
-    // Candidate label positions for every region, deepest points first
     function regionPoints() {
       const map = {};
       for (let x = 8; x <= 232; x += 3) {
@@ -2131,7 +3688,7 @@
       ex.points = regionPoints();
       exploreTitle.textContent = `${topic.title} — Step ${currentStepIndex + 1}`;
       exploreLegend.innerHTML = topic.sets.slice(0, ex.k).map((setObj, i) =>
-        `<span class="legend-chip"><span class="legend-dot" style="border-color:${SET_STYLES[i].stroke};background:${SET_STYLES[i].fill}"></span>${setObj.name}</span>`
+        `<span class="legend-chip"><span class="legend-dot" style="border-color:${SET_STYLES[i].stroke};background:${SET_STYLES[i].fill}"></span>${esc(setObj.name)}</span>`
       ).join("");
       hidePopup();
       exploreOverlay.classList.add("open");
@@ -2184,8 +3741,8 @@
       for (let i = 0; i < ex.k; i++) {
         if (want[i] !== got[i]) {
           diffs.push(want[i] === "1"
-            ? `belongs to “${names[i]}”, but this region is outside it`
-            : `is not in “${names[i]}”, but this region is inside it`);
+            ? `belongs to “${esc(names[i])}”, but this region is outside it`
+            : `is not in “${esc(names[i])}”, but this region is inside it`);
         }
       }
       return `<strong>Not here.</strong> “${esc(item.label)}” ${diffs.slice(0, 2).join(", and it ")}.`;
@@ -2246,9 +3803,606 @@
       if (!document.fullscreenElement && projectorMode) setProjector(false);
     });
 
+
+    // =========================================================================
+    // SHAREABLE QUIZZES: pick topics -> save on device -> share link -> play
+    // A link looks like  page.html#quiz=<token>. The token is the quiz (title, chosen
+    // built-in topic ids, and full custom topics) as JSON, deflate-compressed and base64url-encoded.
+    // =========================================================================
+    const quizModal = document.getElementById("quizModal");
+    const qTitle = document.getElementById("qTitle");
+    const qTopicList = document.getElementById("qTopicList");
+    const qCount = document.getElementById("qCount");
+    const qError = document.getElementById("qError");
+    const qResult = document.getElementById("qResult");
+    const qResultTitle = document.getElementById("qResultTitle");
+    const qLinkInput = document.getElementById("qLinkInput");
+    const qLinkNote = document.getElementById("qLinkNote");
+    const qSavedList = document.getElementById("qSavedList");
+    const quizToast = document.getElementById("quizToast");
+    let lastQuizDef = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      quizToast.textContent = msg;
+      quizToast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => quizToast.classList.remove("show"), 3200);
+    }
+
+    // ---- Encoding -----------------------------------------------------------
+    const textEnc = new TextEncoder();
+    const textDec = new TextDecoder();
+
+    function toB64Url(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      }
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function fromB64Url(s) {
+      s = s.replace(/-/g, "+").replace(/_/g, "/");
+      while (s.length % 4) s += "=";
+      const bin = atob(s);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function pipeBytes(bytes, stream, cap = 2000000) {
+      const writer = stream.writable.getWriter();
+      writer.write(bytes).catch(() => {});
+      writer.close().catch(() => {});
+      const reader = stream.readable.getReader();
+      const chunks = [];
+      let total = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.length;
+        if (total > cap) { reader.cancel(); throw new Error("Quiz data is too large."); }
+        chunks.push(value);
+      }
+      const out = new Uint8Array(total);
+      let off = 0;
+      chunks.forEach(c => { out.set(c, off); off += c.length; });
+      return out;
+    }
+
+    async function encodeQuizToken(def) {
+      const raw = textEnc.encode(JSON.stringify({ v: 1, t: def.title, b: def.b, c: def.c }));
+      if (typeof CompressionStream === "function") {
+        try { return "z" + toB64Url(await pipeBytes(raw, new CompressionStream("deflate-raw"))); } catch (e) { /* fall back */ }
+      }
+      return "r" + toB64Url(raw);
+    }
+
+    async function decodeQuizToken(token) {
+      const kind = token.charAt(0);
+      let bytes = fromB64Url(token.slice(1));
+      if (kind === "z") {
+        if (typeof DecompressionStream !== "function") throw new Error("This browser cannot open compressed quiz links.");
+        bytes = await pipeBytes(bytes, new DecompressionStream("deflate-raw"));
+      } else if (kind !== "r") {
+        throw new Error("Unrecognised quiz link.");
+      }
+      return JSON.parse(textDec.decode(bytes));
+    }
+
+    async function buildQuizUrl(def) {
+      return location.href.split("#")[0] + "#quiz=" + await encodeQuizToken(def);
+    }
+
+    // ---- Validation (links come from other people, so never trust them) ------
+    const cleanText = (v, max) => typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max) : "";
+
+    function sanitizeCustomRecord(r, usedIds) {
+      if (!r || typeof r !== "object") return null;
+      const title = cleanText(r.title, 80);
+      if (!title) return null;
+      if (!Array.isArray(r.sets) || r.sets.length !== 4) return null;
+      const sets = r.sets.map((s, i) => ({
+        name: cleanText(s && s.name, 60),
+        hint: cleanText(s && s.hint, 120) || `Set ${i + 1}`
+      }));
+      if (sets.some(s => !s.name)) return null;
+      if (!DIAGRAM_ARCHETYPES.some(a => a.id === r.archetypeId)) return null;
+      const perm = INNER_PERMUTATIONS.find(p => Array.isArray(r.perm) && p.join() === r.perm.join());
+      if (!perm) return null;
+      const items = [];
+      (Array.isArray(r.items) ? r.items : []).slice(0, 300).forEach(str => {
+        if (typeof str !== "string") return;
+        const i = str.lastIndexOf("@");
+        if (i < 1) return;
+        const bits = str.slice(i + 1);
+        const label = cleanText(str.slice(0, i), 80);
+        if (/^[01]{4}$/.test(bits) && label) items.push(`${label}@${bits}`);
+      });
+      let id = typeof r.id === "string" && /^[\w-]{1,60}$/.test(r.id) ? r.id : "";
+      if (!id || usedIds.has(id)) id = `custom-${Date.now()}-${usedIds.size}`;
+      usedIds.add(id);
+      return { id, title, sets, archetypeId: r.archetypeId, perm: [...perm], items };
+    }
+
+    function sanitizeQuizDef(obj) {
+      if (!obj || typeof obj !== "object") return null;
+      const title = cleanText(obj.t !== undefined ? obj.t : obj.title, 80) || "Shared Venn Diagram Quiz";
+      const wanted = Array.isArray(obj.b) ? obj.b : [];
+      const b = BUILTIN_TOPICS.filter(t => wanted.includes(t.id)).map(t => t.id);
+      const used = new Set(BUILTIN_TOPICS.map(t => t.id));
+      const c = (Array.isArray(obj.c) ? obj.c : []).slice(0, 40).map(r => sanitizeCustomRecord(r, used)).filter(Boolean);
+      if (b.length + c.length === 0) return null;
+      return {
+        id: typeof obj.id === "string" && /^[\w-]{1,60}$/.test(obj.id) ? obj.id : `quiz-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        title,
+        created: Number.isFinite(obj.created) ? obj.created : Date.now(),
+        b,
+        c
+      };
+    }
+
+    // ---- Saved quizzes on this device ---------------------------------------
+    function loadSavedQuizzes() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(QUIZ_STORAGE_KEY) || "[]");
+        return Array.isArray(arr) ? arr.map(sanitizeQuizDef).filter(Boolean) : [];
+      } catch (e) { return []; }
+    }
+
+    function storeSavedQuizzes(arr) {
+      try {
+        localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(arr));
+        return true;
+      } catch (e) {
+        showToast("Couldn't save on this device (storage full or disabled). The link still works.");
+        return false;
+      }
+    }
+
+    // ---- Playing a quiz -----------------------------------------------------
+    function resetPlayState() {
+      topicStepOptionsOrder = {};
+      topicCompletion = TOPICS.map(() => [false, false, false]);
+      firstTryCorrect = TOPICS.map(() => [false, false, false]);
+      Object.keys(placements).forEach(k => delete placements[k]);
+      Object.keys(itemOrders).forEach(k => delete itemOrders[k]);
+    }
+
+    function applyQuizChrome() {
+      const banner = document.getElementById("quizBanner");
+      document.body.classList.toggle("quiz-mode", !!activeQuiz);
+      if (activeQuiz) {
+        document.getElementById("quizBannerTitle").textContent = activeQuiz.title;
+        document.getElementById("quizBannerMeta").textContent =
+          `Quiz with ${TOPICS.length} topic${TOPICS.length === 1 ? "" : "s"}`;
+        banner.hidden = false;
+        document.title = `${activeQuiz.title} — Venn Diagram Quiz`;
+      } else {
+        banner.hidden = true;
+        document.title = "Progressive Venn Diagram Quiz — Set Relationships";
+      }
+    }
+
+    function startQuiz(def) {
+      if (typeof closeExplore === "function") closeExplore();
+      [overviewModal, builderModal, quizModal].forEach(m => m.classList.remove("open"));
+      activeQuiz = def;
+      rebuildAllTopics();
+      resetPlayState();
+      populateTopicDropdown();
+      updateScoreBadge();
+      applyQuizChrome();
+      loadTopic(0);
+    }
+
+    function exitQuiz() {
+      if (typeof closeExplore === "function") closeExplore();
+      activeQuiz = null;
+      if (location.hash.startsWith("#quiz=")) {
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+      rebuildAllTopics();
+      resetPlayState();
+      populateTopicDropdown();
+      updateScoreBadge();
+      applyQuizChrome();
+      loadTopic(0);
+    }
+
+    async function openQuizFromHash() {
+      const m = location.hash.match(/^#quiz=([A-Za-z0-9_-]+)$/);
+      if (!m) return false;
+      try {
+        if (m[1].length > 300000) throw new Error("Link too long.");
+        const def = sanitizeQuizDef(await decodeQuizToken(m[1]));
+        if (!def) throw new Error("Empty quiz.");
+        startQuiz(def);
+        return true;
+      } catch (e) {
+        showToast("That quiz link couldn't be opened. It may be incomplete or damaged.");
+        return false;
+      }
+    }
+
+    // ---- Builder UI ---------------------------------------------------------
+    function showQuizError(msg) {
+      qError.textContent = msg || "";
+      qError.classList.toggle("visible", !!msg);
+    }
+
+    function selectedTopicKeys() {
+      return [...qTopicList.querySelectorAll("input[type=checkbox]:checked")].map(i => i.value);
+    }
+
+    function updateQuizCount() {
+      const n = selectedTopicKeys().length;
+      qCount.textContent = `${n} selected`;
+    }
+
+    function renderQuizTopicList() {
+      const customs = loadCustomTopicsFromStorage().filter(r => r && typeof r.id === "string" && r.title);
+      const groups = [
+        {
+          label: "Built-in topics",
+          rows: BUILTIN_TOPICS.map(t => ({
+            key: "b:" + t.id,
+            title: t.title.replace(" (Practice Round)", ""),
+            tag: t.isPractice ? "Practice" : "",
+            sets: t.sets.map(s => s.name)
+          }))
+        },
+        {
+          label: "My custom topics (saved on this device)",
+          empty: "You haven’t made any custom topics yet. Close this window, choose “+ Add Custom Topic”, then come back.",
+          rows: customs.map(r => ({
+            key: "c:" + r.id,
+            title: r.title,
+            tag: "Custom",
+            sets: (r.sets || []).map(s => s && s.name).filter(Boolean)
+          }))
+        }
+      ];
+      qTopicList.innerHTML = groups.map(g =>
+        `<div class="quiz-group-label">${esc(g.label)}</div>` +
+        (g.rows.length ? g.rows.map(r =>
+          `<label class="quiz-topic-row"><input type="checkbox" value="${esc(r.key)}" />` +
+          `<span class="qt-main"><span class="qt-title">${esc(r.title)}</span><span class="qt-sets">${esc(r.sets.join(" • "))}</span></span>` +
+          (r.tag ? `<span class="topic-badge ${r.tag === "Custom" ? "custom" : "practice"}">${esc(r.tag)}</span>` : "") +
+          `</label>`).join("") : `<div class="quiz-empty">${esc(g.empty)}</div>`)
+      ).join("");
+      qTopicList.querySelectorAll("input").forEach(i => i.addEventListener("change", updateQuizCount));
+      updateQuizCount();
+    }
+
+    function renderSavedQuizzes() {
+      const saved = loadSavedQuizzes();
+      qSavedList.innerHTML = "";
+      if (!saved.length) {
+        qSavedList.innerHTML = `<div class="quiz-empty">No saved quizzes yet. Pick topics above and choose “Save quiz and create link”.</div>`;
+        return;
+      }
+      saved.slice().reverse().forEach(def => {
+        const row = document.createElement("div");
+        row.className = "quiz-saved-row";
+        const total = def.b.length + def.c.length;
+        row.innerHTML = `<div><div class="qs-title">${esc(def.title)}</div>` +
+          `<div class="qs-meta">${total} topic${total === 1 ? "" : "s"}${def.c.length ? ` (${def.c.length} custom)` : ""} • saved ${esc(new Date(def.created).toLocaleDateString("en-NZ"))}</div></div>` +
+          `<div class="quiz-saved-btns"></div>`;
+        const btns = row.querySelector(".quiz-saved-btns");
+        const mk = (label, cls, fn) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = `btn btn-sm ${cls}`; b.textContent = label;
+          b.addEventListener("click", fn);
+          btns.appendChild(b);
+        };
+        mk("Copy link", "", () => showQuizLink(def, true));
+        mk("Play", "", () => startQuiz(def));
+        mk("Worksheet", "", () => openWorksheet(def));
+        mk("Delete", "btn-danger", () => {
+          if (!confirm(`Delete the quiz “${def.title}” from this device? Links you already shared will keep working.`)) return;
+          storeSavedQuizzes(loadSavedQuizzes().filter(q => q.id !== def.id));
+          if (lastQuizDef && lastQuizDef.id === def.id) { lastQuizDef = null; qResult.hidden = true; }
+          renderSavedQuizzes();
+        });
+        qSavedList.appendChild(row);
+      });
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        qLinkInput.focus();
+        qLinkInput.select();
+        try { return document.execCommand("copy"); } catch (e2) { return false; }
+      }
+    }
+
+    async function showQuizLink(def, copy) {
+      lastQuizDef = def;
+      const url = await buildQuizUrl(def);
+      qResultTitle.textContent = `Link for “${def.title}”`;
+      qLinkInput.value = url;
+      qResult.hidden = false;
+      const notes = [];
+      let warn = false;
+      if (location.protocol === "file:") {
+        warn = true;
+        notes.push("This page is open from a file on your device, so the link only works on this computer. To share it, put this HTML file on a website your players can reach (a school site, GitHub Pages and so on), open it from there, and create the link again.");
+      }
+      if (url.length > 2000) {
+        warn = true;
+        notes.push(`This is a long link (${url.length.toLocaleString("en-NZ")} characters). It works in email and most learning platforms, but some chat apps may cut it off. Fewer custom topics make it shorter.`);
+      }
+      if (!notes.length) notes.push("Anyone who opens this link plays this quiz. They can’t edit your topics.");
+      qLinkNote.textContent = notes.join(" ");
+      qLinkNote.classList.toggle("warn", warn);
+      qResult.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      if (copy) showToast((await copyText(url)) ? "Link copied" : "Couldn’t copy automatically. Select the link and copy it.");
+    }
+
+    function openQuizModal() {
+      overviewModal.classList.remove("open");
+      showQuizError("");
+      qResult.hidden = true;
+      lastQuizDef = null;
+      qTitle.value = "";
+      renderQuizTopicList();
+      renderSavedQuizzes();
+      quizModal.classList.add("open");
+      qTitle.focus();
+    }
+
+    function closeQuizModal() {
+      quizModal.classList.remove("open");
+    }
+
+    document.getElementById("buildQuizBtn").addEventListener("click", openQuizModal);
+    document.getElementById("closeQuizBtn").addEventListener("click", closeQuizModal);
+    quizModal.addEventListener("click", e => { if (e.target === quizModal) closeQuizModal(); });
+    document.getElementById("exitQuizBtn").addEventListener("click", exitQuiz);
+    document.getElementById("qAllBtn").addEventListener("click", () => {
+      qTopicList.querySelectorAll("input").forEach(i => { i.checked = true; });
+      updateQuizCount();
+    });
+    document.getElementById("qNoneBtn").addEventListener("click", () => {
+      qTopicList.querySelectorAll("input").forEach(i => { i.checked = false; });
+      updateQuizCount();
+    });
+
+    document.getElementById("qSaveBtn").addEventListener("click", async () => {
+      const keys = selectedTopicKeys();
+      if (!keys.length) { showQuizError("Choose at least one topic for your quiz."); return; }
+      showQuizError("");
+      const customs = loadCustomTopicsFromStorage();
+      const def = sanitizeQuizDef({
+        title: qTitle.value || "My Venn Diagram Quiz",
+        created: Date.now(),
+        b: keys.filter(k => k.startsWith("b:")).map(k => k.slice(2)),
+        c: keys.filter(k => k.startsWith("c:")).map(k => customs.find(r => r.id === k.slice(2))).filter(Boolean)
+      });
+      if (!def) { showQuizError("Those topics couldn't be added. Please check your selection."); return; }
+      const saved = loadSavedQuizzes();
+      saved.push(def);
+      if (storeSavedQuizzes(saved)) showToast("Quiz saved on this device");
+      renderSavedQuizzes();
+      await showQuizLink(def, false);
+    });
+
+    document.getElementById("qCopyBtn").addEventListener("click", async () => {
+      showToast((await copyText(qLinkInput.value)) ? "Link copied" : "Couldn’t copy automatically. Select the link and copy it.");
+    });
+    document.getElementById("qPlayBtn").addEventListener("click", () => { if (lastQuizDef) startQuiz(lastQuizDef); });
+    qLinkInput.addEventListener("focus", () => qLinkInput.select());
+
+    window.addEventListener("hashchange", () => {
+      if (location.hash.startsWith("#quiz=")) openQuizFromHash();
+      else if (activeQuiz) exitQuiz();
+    });
+
+
+    // =========================================================================
+    // COPY & EDIT: turn any topic (built-in or custom) into an editable new custom topic
+    // =========================================================================
+    const regionKey = shapes => detectActiveRegions(shapes).slice().sort().join(",");
+    const maxShapeDiff = (a, b) => {
+      let d = 0;
+      for (let i = 0; i < 4; i++) {
+        const p = a.find(s => s.set === i), q = b.find(s => s.set === i);
+        if (!p || !q) return Infinity;
+        d = Math.max(d, Math.abs(p.cx - q.cx), Math.abs(p.cy - q.cy), Math.abs(p.r - q.r));
+      }
+      return d;
+    };
+    const shapeDistance = (a, b) => {
+      let d = 0;
+      for (let i = 0; i < 4; i++) {
+        const p = a.find(s => s.set === i), q = b.find(s => s.set === i);
+        if (!p || !q) { d += 1e6; continue; }
+        d += (p.cx - q.cx) ** 2 + (p.cy - q.cy) ** 2 + (p.r - q.r) ** 2;
+      }
+      return d;
+    };
+
+    // Find the builder diagram type (and colour arrangement) that best matches a topic's final diagram
+    function matchArchetype(shapes, itemBits) {
+      const wantRegions = regionKey(shapes);
+      let best = null;
+      DIAGRAM_ARCHETYPES.forEach(arch => {
+        INNER_PERMUTATIONS.forEach(perm => {
+          const cand = applyInnerPermutation(arch.shapes, perm);
+          if (maxShapeDiff(shapes, cand) <= 1.5) {
+            if (!best || best.score < 1e9) best = { arch, perm, exact: true, score: 1e9 };
+            return;
+          }
+          const regions = detectActiveRegions(cand);
+          const same = regionKey(cand) === wantRegions;
+          const covered = itemBits.length ? itemBits.filter(b => regions.includes(b)).length / itemBits.length : 1;
+          const score = (same ? 1000 : 0) + covered * 100 - shapeDistance(shapes, cand) / 1e5;
+          if (!best || (!best.exact && score > best.score)) best = { arch, perm, exact: false, score };
+        });
+      });
+      return best;
+    }
+
+    function topicToBuilderRecord(topic) {
+      if (topic.isCustom) {
+        const stored = loadCustomTopicsFromStorage().find(r => r.id === topic.id);
+        if (stored) return { rec: stored, exact: true };
+      }
+      const items = TOPIC_ITEMS[topic.id] || [];
+      const itemBits = items.map(s => s.slice(s.lastIndexOf("@") + 1));
+      const shapes = topic.steps[2].options.find(o => o.correct).shapes;
+      const m = matchArchetype(shapes, itemBits);
+      return {
+        exact: m.exact,
+        rec: {
+          id: "",
+          title: topic.title,
+          sets: topic.sets.map(s => ({ name: s.name, hint: s.hint || "" })),
+          archetypeId: m.arch.id,
+          perm: [...m.perm],
+          items: [...items]
+        }
+      };
+    }
+
+    function copyTopicToBuilder(topic) {
+      const { rec, exact } = topicToBuilderRecord(topic);
+      resetBuilderState(rec);
+      builderState.editingId = null;      // saving creates a NEW custom topic
+      builderState.isCopy = true;
+      builderState.title = `${topic.title.replace(" (Practice Round)", "")} (copy)`.slice(0, 80);
+      builderState.maxStepReached = 2;
+      overviewModal.classList.remove("open");
+      builderModal.classList.add("open");
+      renderBuilder();
+      showToast(exact
+        ? "Copy ready. Change anything, then save it as a new custom topic."
+        : "Copy ready. The diagram was matched as closely as possible, so check it in step 2.");
+    }
+
+    document.getElementById("copyTopicBtn").addEventListener("click", () => {
+      if (!activeQuiz) copyTopicToBuilder(TOPICS[currentTopicIndex]);
+    });
+
+
+    // =========================================================================
+    // PRINTABLE WORKSHEET: final (four-set) step of every topic in a quiz
+    // =========================================================================
+    const worksheetModal = document.getElementById("worksheetModal");
+    const worksheetRoot = document.getElementById("worksheetRoot");
+    const wsPreview = document.getElementById("wsPreview");
+    const wsOptName = document.getElementById("wsOptName");
+    const wsOptBw = document.getElementById("wsOptBw");
+    const wsOptKey = document.getElementById("wsOptKey");
+    const WS_DASH = ["", "7 4", "2 3.5", "9 3 2 3"]; // line style per set for black-and-white printing
+    let wsData = null;
+
+    function topicsFromDef(def) {
+      const builtins = def.b.map(id => BUILTIN_TOPICS.find(t => t.id === id)).filter(Boolean);
+      const customs = [];
+      def.c.forEach(rec => {
+        try { customs.push(buildTopicFromCustomRecord(rec)); } catch (e) { /* skip */ }
+      });
+      return [...builtins, ...customs];
+    }
+
+    function wsDiagram(shapes, bw) {
+      const circles = [...shapes].sort((a, b) => b.r - a.r).map(s => {
+        const st = SET_STYLES[s.set];
+        const dash = bw && WS_DASH[s.set] ? ` stroke-dasharray="${WS_DASH[s.set]}"` : "";
+        return `<circle cx="${s.cx}" cy="${s.cy}" r="${s.r}" fill="${st.fill}" stroke="${st.stroke}" stroke-width="3"${dash} />`;
+      }).join("");
+      return `<svg viewBox="0 0 240 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">` +
+        `<rect x="6" y="6" width="228" height="158" rx="10" fill="#fcfdfe" stroke="#cbd5e1" stroke-width="1.2" />${circles}</svg>`;
+    }
+
+    function buildWorksheetHtml() {
+      const bw = wsOptBw.checked, showKey = wsOptKey.checked, showName = wsOptName.checked;
+      const letters = ["A", "B", "C", "D"];
+      const clean = t => String(t).replace(" (Practice Round)", "");
+      const swatch = i => `<svg class="ws-swatch" viewBox="0 0 30 10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="${SET_STYLES[i].stroke}" stroke-width="3.5"${bw && WS_DASH[i] ? ` stroke-dasharray="${WS_DASH[i]}"` : ""} /></svg>`;
+
+      const blocks = wsData.items.map((it, n) => {
+        const t = it.topic;
+        const sets = t.sets.slice(0, 4).map((s, i) => {
+          const hint = s.hint && !/^Set \d+$/.test(s.hint) ? `<div class="ws-set-hint">${esc(s.hint)}</div>` : "";
+          return `<div class="ws-set" style="border-left-color:${SET_STYLES[i].stroke};background:${SET_STYLES[i].fill}">${swatch(i)}<div><div class="ws-set-name">${esc(s.name)}</div>${hint}</div></div>`;
+        }).join("");
+        const opts = it.options.map((o, i) =>
+          `<div class="ws-opt"><span class="ws-letter">${letters[i]}</span>${wsDiagram(o.shapes, bw)}</div>`).join("");
+        return `<section class="ws-topic"><h2><span class="ws-num">${n + 1}</span>${esc(clean(t.title))}</h2>` +
+          `<div class="ws-body"><div class="ws-sets">${sets}</div><div class="ws-options">${opts}</div></div></section>`;
+      }).join("");
+
+      const key = showKey
+        ? `<section class="ws-key"><h2>Answer key: ${esc(wsData.title)}</h2>` + wsData.items.map((it, n) =>
+            `<div class="ws-key-row"><strong>${n + 1}. ${letters[it.correct]}</strong> ${esc(clean(it.topic.title))}` +
+            `<div class="ws-key-why">${esc(it.topic.steps[2].explanation)}</div></div>`).join("") + `</section>`
+        : "";
+
+      const meta = showName
+        ? `<div class="ws-meta"><span>Name <i class="ws-line"></i></span><span>Date <i class="ws-line short"></i></span><span>Score <i class="ws-line tiny"></i> / ${wsData.items.length}</span></div>`
+        : "";
+      const how = bw ? "Each set has its own colour and line style." : "Each colour matches one set.";
+      return `<div class="ws-sheet"><div class="ws-head"><h1>${esc(wsData.title)}</h1>${meta}` +
+        `<p class="ws-instr">Each question lists four sets. Circle the letter of the Venn diagram that shows how all four sets are related. ${how}</p></div>` +
+        `${blocks}${key}</div>`;
+    }
+
+    function renderWorksheetPreview() {
+      wsPreview.innerHTML = buildWorksheetHtml();
+    }
+
+    function shuffleWorksheet() {
+      wsData.items = wsData.topics.map(topic => {
+        const options = shuffleArray(topic.steps[2].options);
+        return { topic, options, correct: options.findIndex(o => o.correct) };
+      });
+      renderWorksheetPreview();
+    }
+
+    function openWorksheet(def) {
+      const topics = topicsFromDef(def);
+      if (!topics.length) { showToast("This quiz has no topics to print."); return; }
+      wsData = { title: def.title, topics, items: [] };
+      shuffleWorksheet();
+      wsPreview.scrollTop = 0;
+      worksheetModal.classList.add("open");
+    }
+
+    function closeWorksheet() {
+      worksheetModal.classList.remove("open");
+    }
+
+    function printWorksheet() {
+      if (!wsData) return;
+      worksheetRoot.innerHTML = buildWorksheetHtml();
+      document.body.classList.add("printing-worksheet");
+      window.print();
+    }
+
+    window.addEventListener("afterprint", () => {
+      document.body.classList.remove("printing-worksheet");
+      worksheetRoot.innerHTML = "";
+    });
+
+    [wsOptName, wsOptBw, wsOptKey].forEach(el => el.addEventListener("change", () => { if (wsData) renderWorksheetPreview(); }));
+    document.getElementById("wsShuffleBtn").addEventListener("click", () => { if (wsData) shuffleWorksheet(); });
+    document.getElementById("wsPrintBtn").addEventListener("click", printWorksheet);
+    document.getElementById("wsCloseBtn").addEventListener("click", closeWorksheet);
+    worksheetModal.addEventListener("click", e => { if (e.target === worksheetModal) closeWorksheet(); });
+    document.getElementById("qPrintBtn").addEventListener("click", () => { if (lastQuizDef) openWorksheet(lastQuizDef); });
+    document.getElementById("printQuizBtn").addEventListener("click", () => { if (activeQuiz) openWorksheet(activeQuiz); });
+
     populateTopicDropdown();
     updateScoreBadge();
     renderAll();
+    openQuizFromHash();
   </script>
 </body>
 </html>
